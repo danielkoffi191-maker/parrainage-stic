@@ -22,3 +22,6 @@ WHERE
 
 -- Autoriser les utilisateurs authentifiés à consulter la vue
 GRANT SELECT ON public.parrains_public TO authenticated;
+
+-- Interdire l'accès aux visiteurs non connectés
+REVOKE ALL ON public.parrains_public FROM PUBLIC, anon;

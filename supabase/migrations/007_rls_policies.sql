@@ -1,6 +1,15 @@
--- Autorisations de lecture des profils
-REVOKE ALL ON public.profiles FROM anon;
+-- Sécurisation des accès directs aux tables
+
+REVOKE ALL ON public.profiles FROM anon, authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
+
+REVOKE ALL ON public.parrainages FROM anon, authenticated;
+GRANT SELECT ON public.parrainages TO authenticated;
+
+REVOKE ALL ON public.secrets_parrains FROM anon, authenticated;
+
+REVOKE ALL ON public.journal_signatures FROM anon, authenticated;
+GRANT SELECT ON public.journal_signatures TO authenticated;
 
 -- Fonction sécurisée pour récupérer le rôle de l'utilisateur connecté
 
@@ -18,7 +27,7 @@ AS $$
 $$;
 
 -- Autorisations d'exécution
-REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 
 -- Étape 1 : lecture du profil personnel
@@ -65,8 +74,6 @@ USING (
 
 -- Étape 5 : consultation du journal par l'administrateur
 
-GRANT SELECT ON public.journal_signatures TO authenticated;
-
 CREATE POLICY "journal_select_admin"
 ON public.journal_signatures
 FOR SELECT
@@ -74,3 +81,5 @@ TO authenticated
 USING (
     public.current_user_role() = 'admin'
 );
+
+REVOKE ALL ON public.parrains_public FROM PUBLIC, anon;
