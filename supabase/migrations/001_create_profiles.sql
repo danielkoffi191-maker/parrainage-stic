@@ -7,6 +7,7 @@ CREATE TABLE public.profiles (
     prenom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     telephone TEXT,
+    chambre TEXT,
 
     role TEXT NOT NULL
         CHECK (role IN ('admin', 'filleul', 'parrain')),
