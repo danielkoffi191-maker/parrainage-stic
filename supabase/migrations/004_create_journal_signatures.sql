@@ -6,7 +6,7 @@ CREATE TABLE public.journal_signatures (
 
     parrainage_id UUID NOT NULL
         REFERENCES public.parrainages(id)
-        ON DELETE CASCADE,
+        ON DELETE RESTRICT,
 
     auteur_id UUID
         REFERENCES public.profiles(id)
@@ -26,14 +26,15 @@ CREATE TABLE public.journal_signatures (
     adresse_ip INET,
 
     code_retour TEXT NOT NULL
-        CHECK (
-            code_retour IN (
-                'ok',
-                'mdp_invalide',
-                'bloque',
-                'statut_invalide'
-            )
+    CHECK (
+        code_retour IN (
+            'ok',
+            'mdp_invalide',
+            'bloque',
+            'statut_invalide',
+            'erreur_configuration'
         )
+    )
 );
 
 -- Index pour consulter rapidement l'historique
@@ -51,5 +52,5 @@ REVOKE ALL ON public.journal_signatures
 FROM PUBLIC, anon, authenticated;
 
 -- Accès réservé au serveur
-GRANT ALL ON public.journal_signatures
+GRANT SELECT, INSERT ON public.journal_signatures
 TO service_role;

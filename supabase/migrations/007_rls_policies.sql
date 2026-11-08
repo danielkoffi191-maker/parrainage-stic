@@ -1,17 +1,18 @@
 -- Sécurisation des accès directs aux tables
 
-REVOKE ALL ON public.profiles FROM anon, authenticated;
+REVOKE ALL ON public.profiles FROM PUBLIC,anon, authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
 
-REVOKE ALL ON public.parrainages FROM anon, authenticated;
+REVOKE ALL ON public.parrainages FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.parrainages TO authenticated;
 
-REVOKE ALL ON public.secrets_parrains FROM anon, authenticated;
+REVOKE ALL ON public.secrets_parrains FROM PUBLIC, anon, authenticated;
 
-REVOKE ALL ON public.journal_signatures FROM anon, authenticated;
+REVOKE ALL ON public.journal_signatures FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.journal_signatures TO authenticated;
 
 -- Fonction sécurisée pour récupérer le rôle de l'utilisateur connecté
+
 
 CREATE OR REPLACE FUNCTION public.current_user_role()
 RETURNS TEXT
@@ -23,11 +24,13 @@ AS $$
     SELECT role
     FROM public.profiles
     WHERE id = (SELECT auth.uid())
+      AND valide = TRUE
     LIMIT 1;
 $$;
 
+
 -- Autorisations d'exécution
-REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.current_user_role() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.current_user_role() TO authenticated;
 
 -- Étape 1 : lecture du profil personnel

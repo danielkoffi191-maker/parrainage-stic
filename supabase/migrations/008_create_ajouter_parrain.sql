@@ -63,7 +63,7 @@ $$;
 -- Réserver l'exécution à l'administrateur connecté
 REVOKE ALL ON FUNCTION public.ajouter_parrain(
     UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT
-) FROM PUBLIC, anon;
+) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.ajouter_parrain(
     UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT

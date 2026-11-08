@@ -1,7 +1,10 @@
--- Migration 005 : vue publique des parrains
+-- Migration 005 : vue des parrains
 
 CREATE OR REPLACE VIEW public.parrains_public
-WITH (security_invoker = false)
+WITH (
+    security_invoker = false,
+    security_barrier = true
+)
 AS
 SELECT
     p.id,
@@ -9,7 +12,8 @@ SELECT
     p.prenom,
     p.genre,
     p.telephone,
-    p.chambre
+    p.chambre,
+    p.valide
 FROM public.profiles AS p
 WHERE
     p.role = 'parrain'
@@ -18,10 +22,10 @@ WHERE
         FROM public.profiles AS utilisateur
         WHERE utilisateur.id = (SELECT auth.uid())
           AND utilisateur.role IN ('filleul', 'admin')
+          AND utilisateur.valide = TRUE
     );
 
--- Autoriser les utilisateurs authentifiés à consulter la vue
 GRANT SELECT ON public.parrains_public TO authenticated;
 
--- Interdire l'accès aux visiteurs non connectés
-REVOKE ALL ON public.parrains_public FROM PUBLIC, anon;
+REVOKE ALL ON public.parrains_public
+FROM PUBLIC, anon;
