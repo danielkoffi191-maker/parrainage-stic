@@ -1,17 +1,5 @@
 import { parrainagesFictifs } from "@/lib/admin/donnees-fictives";
-import type { Statut } from "@/lib/admin/types";
-
-const libelles: Record<Statut, string> = {
-  en_attente: "En attente",
-  signe: "Signé",
-  revoque: "Révoqué",
-};
-
-const couleurs: Record<Statut, string> = {
-  en_attente: "bg-amber-100 text-amber-800",
-  signe: "bg-green-100 text-green-800",
-  revoque: "bg-red-100 text-red-800",
-};
+import TableauParrainages from "./TableauParrainages";
 
 export default function DashboardAdmin() {
   const parrainages = parrainagesFictifs;
@@ -45,36 +33,7 @@ export default function DashboardAdmin() {
         ))}
       </section>
 
-      <section className="mt-8 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-black/10 text-zinc-500">
-              <th className="py-2 pr-4">Filleul</th>
-              <th className="py-2 pr-4">Parrain</th>
-              <th className="py-2 pr-4">Statut</th>
-              <th className="py-2">Date de signature</th>
-            </tr>
-          </thead>
-          <tbody>
-            {parrainages.map((p) => (
-              <tr key={p.id} className="border-b border-black/5">
-                <td className="py-2 pr-4">{p.filleul.prenom} {p.filleul.nom}</td>
-                <td className="py-2 pr-4">{p.parrain.prenom} {p.parrain.nom}</td>
-                <td className="py-2 pr-4">
-                  <span className={`rounded-full px-2 py-0.5 text-xs ${couleurs[p.statut]}`}>
-                    {libelles[p.statut]}
-                  </span>
-                </td>
-                <td className="py-2">
-                  {p.date_signature
-                    ? new Date(p.date_signature).toLocaleDateString("fr-FR")
-                    : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <TableauParrainages parrainages={parrainages} />
     </main>
   );
 }
