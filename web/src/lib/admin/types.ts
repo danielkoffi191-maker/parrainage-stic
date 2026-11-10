@@ -10,3 +10,22 @@ export type Parrainage = {
   date_signature: string | null;
   date_revocation: string | null;
 };
+
+export type ActionJournal = "tentative_echouee" | "signature" | "revocation";
+
+export type CodeRetour =
+  | "ok"
+  | "mdp_invalide"
+  | "bloque"
+  | "statut_invalide"
+  | "erreur_configuration";
+
+export type EntreeJournal = {
+  id: string;
+  filleul: { prenom: string; nom: string };
+  parrain: { prenom: string; nom: string };
+  action: ActionJournal;
+  code_retour: CodeRetour;
+  date_operation: string;
+  adresse_ip: string | null;
+};
