@@ -29,3 +29,15 @@ export type EntreeJournal = {
   date_operation: string;
   adresse_ip: string | null;
 };
+
+export type Genre = "parrain" | "marraine";
+
+export type ParrainAdmin = {
+  id: string;
+  prenom: string;
+  nom: string;
+  genre: Genre;
+  telephone: string | null;
+  chambre: string | null;
+  parrainages: { statut: Statut }[];
+};
