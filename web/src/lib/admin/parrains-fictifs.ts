@@ -1,0 +1,62 @@
+import type { ParrainAdmin } from "./types";
+
+export const parrainsFictifs: ParrainAdmin[] = [
+  {
+    id: "p1",
+    prenom: "Yves",
+    nom: "Kouamé",
+    genre: "parrain",
+    telephone: "07 00 00 00 01",
+    chambre: "A12",
+    parrainages: [{ statut: "signe" }, { statut: "revoque" }],
+  },
+  {
+    id: "p2",
+    prenom: "Estelle",
+    nom: "Aka",
+    genre: "marraine",
+    telephone: "07 00 00 00 02",
+    chambre: "B04",
+    parrainages: [{ statut: "en_attente" }, { statut: "signe" }],
+  },
+  {
+    id: "p3",
+    prenom: "Serge",
+    nom: "Yao",
+    genre: "parrain",
+    telephone: "07 00 00 00 03",
+    chambre: null,
+    parrainages: [],
+  },
+  {
+    id: "p4",
+    prenom: "Nadège",
+    nom: "Koffi",
+    genre: "marraine",
+    telephone: null,
+    chambre: "C21",
+    parrainages: [{ statut: "en_attente" }],
+  },
+  {
+    id: "p5",
+    prenom: "Landry",
+    nom: "Soro",
+    genre: "parrain",
+    telephone: "07 00 00 00 05",
+    chambre: "A03",
+    parrainages: [{ statut: "revoque" }],
+  },
+  {
+    id: "p6",
+    prenom: "Prisca",
+    nom: "Tano",
+    genre: "marraine",
+    telephone: "07 00 00 00 06",
+    chambre: "B15",
+    parrainages: [
+      { statut: "signe" },
+      { statut: "signe" },
+      { statut: "en_attente" },
+    ],
+  },
+];
