@@ -63,3 +63,13 @@ export type ParrainageVerrouille = {
   bloque_jusqua: string | null;
   bloque_definitivement: boolean;
 };
+
+export type FilleulAdmin = {
+  id: string;
+  prenom: string;
+  nom: string;
+  promotion: Promotion;
+  email: string;
+  telephone: string | null;
+  parrainages: { statut: Statut }[];
+};
