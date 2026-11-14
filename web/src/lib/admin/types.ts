@@ -53,3 +53,13 @@ export type FilleulInscrit = {
   promotion: Promotion;
   date_creation: string;
 };
+
+export type ParrainageVerrouille = {
+  id: string;
+  filleul: { prenom: string; nom: string };
+  parrain: { prenom: string; nom: string };
+  echecs_consecutifs: number;
+  echecs_cumules: number;
+  bloque_jusqua: string | null;
+  bloque_definitivement: boolean;
+};
