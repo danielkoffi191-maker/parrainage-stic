@@ -41,3 +41,15 @@ export type ParrainAdmin = {
   chambre: string | null;
   parrainages: { statut: Statut }[];
 };
+
+export type Promotion = "25 INP" | "26 INP";
+
+export type FilleulInscrit = {
+  id: string;
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  promotion: Promotion;
+  date_creation: string;
+};
