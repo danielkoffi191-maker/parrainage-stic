@@ -1,11 +1,8 @@
 # PLATEFORME DE PARRAINAGE TS STIC 25 INP – 26 INP
 
 **Application web de gestion du programme de parrainage entre les étudiants de la promotion 25 INP et ceux de la promotion 26 INP.**
-
 ---
-
 # 1. PRÉSENTATION GÉNÉRALE
-
 ## 1.1 Contexte
 
 La plateforme de parrainage STIC a pour objectif de faciliter l'organisation, le suivi et la gestion du programme de parrainage entre les étudiants des promotions TS STIC 25 INP et TS STIC 26 INP.
@@ -16,11 +13,9 @@ Elle permet de centraliser les informations des parrains, marraines et filleuls,
 
 - Centraliser les informations des participants.
 - Faciliter la recherche des parrains et marraines.
-- Permettre aux filleuls de demander un parrainage.
 - Organiser le suivi des relations de parrainage.
 - Assurer la validation physique des signatures.
 - Permettre aux parrains de révoquer une signature selon les règles établies.
-- Informer les utilisateurs des événements importants.
 - Fournir au bureau de la promotion 25 des outils de suivi et de gestion.
 
 ## 1.3 Participants
@@ -31,14 +26,12 @@ Elle permet de centraliser les informations des parrains, marraines et filleuls,
 ---
 
 # 2. UTILISATEURS ET RÔLES
-
 ## 2.1 Administrateur
 
 L'administrateur assure la gestion générale de la plateforme.
 
 Responsabilités prévues :
 
-- Ajouter les parrains et marraines.
 - Consulter les informations des participants.
 - Superviser les relations de parrainage.
 - Suivre les signatures et les révocations.
@@ -53,7 +46,6 @@ Le filleul utilise la plateforme pour :
 - Se connecter.
 - Consulter les parrains et marraines disponibles.
 - Consulter leurs informations de contact.
-- Effectuer des demandes de parrainage.
 - Suivre l'état de ses parrainages.
 - Demander la validation physique de sa signature.
 
@@ -71,8 +63,6 @@ Le parrain ou la marraine peut :
 
 # 3. ARCHITECTURE TECHNIQUE
 
-## 3.1 Technologies utilisées
-
 | Composant | Technologie |
 |---|---|
 | Frontend | Next.js |
@@ -89,45 +79,9 @@ Le parrain ou la marraine peut :
 | Environnement de développement | Visual Studio Code |
 | Exécution JavaScript | Node.js |
 
-## 3.2 Vue générale de l'architecture
-
-```text
-                 UTILISATEURS
-                       |
-                       v
-              APPLICATION WEB
-             Next.js / React
-                       |
-                       v
-             COUCHE D'AUTHENTIFICATION
-                 Supabase Auth
-                       |
-                       v
-              COUCHE BACKEND
-              Supabase Edge Functions
-                       |
-             +---------+---------+
-             |                   |
-             v                   v
-       PostgreSQL          SERVICE EMAIL
-       Supabase                  Resend
-             |
-             v
-       DONNÉES MÉTIER
-       - profiles
-       - parrainages
-       - secrets_parrains
-       - journal_signatures
-       - notification_outbox
-```
-
-Le frontend communique avec Supabase. Les opérations sensibles sont exécutées par des fonctions backend sécurisées.
-
 ---
 
 # 4. ORGANISATION DU DÉPÔT GITHUB
-
-## 4.1 Informations du dépôt
 
 - Nom du dépôt : `parrainage-stic`
 - Compte GitHub : `danielkoffi191-maker`
@@ -135,113 +89,13 @@ Le frontend communique avec Supabase. Les opérations sensibles sont exécutées
 - Branche distante : `origin/main`
 
 Dépôt GitHub :
-
 https://github.com/danielkoffi191-maker/parrainage-stic
-
-## 4.2 Structure générale du projet
-
-```text
-parrainage-stic/
-│
-├── .gitignore
-├── README.md
-├── package.json
-├── package-lock.json
-│
-├── supabase/
-│   ├── .gitignore
-│   ├── config.toml
-│   │
-│   ├── functions/
-│   │   ├── notifier-signature/
-│   │   │   ├── index.ts
-│   │   │   ├── deno.json
-│   │   │   └── .npmrc
-│   │   │
-│   │   ├── traiter-notifications/
-│   │   │   ├── index.ts
-│   │   │   ├── deno.json
-│   │   │   └── .npmrc
-│   │   │
-│   │   └── revoquer-signature/
-│   │       ├── index.ts
-│   │       └── deno.json
-│   │
-│   └── migrations/
-│       ├── 001_create_profiles.sql
-│       ├── 002_create_secrets_parrains.sql
-│       ├── 003_create_parrainages.sql
-│       ├── 004_create_journal_signatures.sql
-│       ├── 005_create_parrains_public.sql
-│       ├── 006_enable_rls.sql
-│       ├── 007_rls_policies.sql
-│       ├── 008_create_ajouter_parrain.sql
-│       ├── 009_create_signer.sql
-│       ├── 010_adapter_signer.sql
-│       ├── 011_create_notification_outbox.sql
-│       ├── 012_integrer_notifications_signer.sql
-│       ├── 013_claim_notification_outbox.sql
-│       ├── 014_limit_notification_attempts.sql
-│       └── 015_create_revoquer.sql
-│
-└── web/
-    ├── .gitignore
-    ├── package.json
-    ├── package-lock.json
-    ├── next.config.ts
-    ├── proxy.ts
-    ├── tsconfig.json
-    ├── eslint.config.mjs
-    ├── public/
-    └── src/
-        ├── app/
-        │   ├── (auth)/
-        │   ├── admin/
-        │   ├── filleul/
-        │   ├── parrain/
-        │   ├── layout.tsx
-        │   ├── page.tsx
-        │   └── globals.css
-        │
-        └── lib/
-            ├── admin/
-            └── supabase/
-                ├── clients.ts
-                ├── server.ts
-                └── proxy.ts
-```
-
-Cette structure représente l'organisation générale du dépôt. Elle peut évoluer au fur et à mesure du développement.
 
 ---
 
-# 5. ORGANISATION GIT ET MÉTHODE DE TRAVAIL
-
-## 5.1 Structure des branches
-
-Le projet utilise une organisation Git simplifiée reposant sur une seule branche.
-
-| Branche | Fonction |
-|---|---|
-| `main` | Branche unique contenant le code source et l'ensemble des évolutions du projet. |
-
-Les anciennes branches secondaires ont été supprimées :
-
-- `develop`
-- `feature/database-schema`
-- `feature/frontend-auth`
-- `feature/frontend-filleul`
-- `feature/frontend-parrain`
-- `feature/frontend-admin`
-
-Tous les membres travaillent directement sur `main`.
-
-## 5.2 Répartition des responsabilités
-
-Même si tous les membres travaillent sur la même branche, les responsabilités fonctionnelles restent réparties.
+# 5. REPARTITION DES RESPONSABILITES
 
 ### KOFFI ANSAH MAX DANIEL
-
 Responsable de la base de données et du backend.
 
 - Architecture PostgreSQL.
@@ -254,108 +108,47 @@ Responsable de la base de données et du backend.
 - Sécurité et permissions Supabase.
 
 ### KARAMOKO HASSAN CHEIK IMAD
+Responsable de l'Espace parrain : suivi et révocation.
 
-Responsable de l'authentification frontend.
-
-- Pages de connexion.
-- Pages d'inscription.
-- Gestion des sessions.
-- Redirections selon les rôles.
-- Interfaces liées à l'authentification.
+- Page de connexion du parrain : parrain/connexion.
+- Tableau de bord : liste de tous les filleuls du parrain, avec le statut de chaque parrainage.
+- Statistiques du parrain : nombre de filleuls en attente, signés, révoqués.
+- Bouton « Révoquer » sur un parrainage signé : confirmation, puis ressaisie du mot de passe de signature.
+- Écran de confirmation à chaque changement de statut, avec horodatage.
+- Page « Ce n'était pas moi », ouverte depuis l'e-mail de signature.
+- Pages responsives, testées sur mobile et ordinateur.
 
 ### COULIBALY ZIE IBRAHIM MALICK
-
 Responsable de l'espace filleul.
 
-- Tableau de bord filleul.
-- Consultation des parrains et marraines.
-- Consultation des informations.
-- Gestion des demandes de parrainage.
-- Suivi des signatures.
+- Inscription et connexion du filleul : (auth)/inscription, (auth)/connexion.
+- Page d'attente de validation par l'administrateur : (auth)/en-attente.
+- Tableau de bord filleul : statistiques (en attente, signés, révoqués) et leur évolution.
+- Annuaire des parrains : liste complète, filtre, tri, coordonnées.
+- Fiche d'un parrain : informations disponibles et statut du parrainage.
+- Bouton « Signer » : fenêtre de confirmation, puis champ masqué pour le mot de passe de signature, saisi par le parrain présent.
+- Pages responsives, testées sur mobile et ordinateur.
 
 ### KEBE ORLI GIFT TRESOR
+Responsable de Comptes parrain, mots de passe, e-mails.
 
-Responsable de l'espace parrain et marraine.
-
-- Tableau de bord parrain.
-- Consultation des filleuls.
-- Validation des signatures.
-- Interface de révocation.
+- Création de compte sur invitation : parrain/creer-compte et la route api/parrain/creer-compte.
+- Explication à l'écran que le mot de passe de connexion et le mot de passe de signature sont deux mots de passe distincts, et pourquoi.
+- Réinitialisation séparée du mot de passe de connexion et du mot de passe de signature : parrain/mot-de-passe-signature.
+- Modèles HTML des e-mails : invitation, bienvenue, confirmation de signature, notification de révocation, alerte.
+- Pages responsives, testées sur mobile et ordinateur.
 
 ### KOUADIO YAO N'DA KONAN BORIS
+Responsable du Back-office administrateur.
 
-Responsable de l'espace administrateur.
-
-- Tableau de bord administrateur.
-- Gestion des parrains et marraines.
-- Consultation des utilisateurs.
-- Supervision des parrainages.
-- Suivi des signatures et des notifications.
-
-## 5.3 Workflow Git
-
-Tous les développements sont effectués directement sur la branche `main`.
-
-```text
-                  DÉPÔT GITHUB
-                  parrainage-stic
-                         |
-                         v
-                        main
-                         |
-          +--------------+--------------+
-          |              |              |
-          v              v              v
-       BACKEND         FRONTEND       FRONTEND
-       SUPABASE        FILLEUL        PARRAIN
-          |              |              |
-          +--------------+--------------+
-                         |
-                         v
-                 MODIFICATIONS
-                         |
-                         v
-                 TESTS LOCAUX
-                         |
-                         v
-                    GIT COMMIT
-                         |
-                         v
-                GIT PUSH ORIGIN MAIN
-                         |
-                         v
-                    GITHUB MAIN
-```
-
-## 5.4 Synchronisation du travail
-
-Avant de commencer une session de développement, chaque membre doit récupérer les dernières modifications :
-
-```powershell
-git switch main
-git pull --ff-only origin main
-```
-
-Après avoir réalisé ses modifications et effectué les vérifications nécessaires :
-
-```powershell
-git add .
-git commit -m "description de la modification"
-git push origin main
-```
-
-## 5.5 Règles de collaboration
-
-- Chaque membre travaille sur les fonctionnalités qui lui sont attribuées.
-- Tous les membres utilisent la branche `main`.
-- Avant de commencer une modification, récupérer les dernières modifications de GitHub.
-- Vérifier les fichiers modifiés avant de créer un commit.
-- Utiliser des messages de commit explicites.
-- Envoyer régulièrement les modifications vers GitHub.
-- Éviter de modifier simultanément les mêmes fichiers sans coordination.
-- Informer les autres membres avant toute modification importante de la structure du projet.
-
-**Important :** le travail sur une branche unique exige une bonne coordination entre les membres afin d'éviter les conflits de modifications et les écrasements de code.
+- Connexion du coordinateur (rôle admin).
+- Tableau de bord : vue d'ensemble de tous les parrainages, filtre par statut et par promotion (25 INP ou 26 INP), statistiques globales (taux de signature, nombre de révocations).
+- Validation ou refus des inscriptions de filleuls : admin/inscriptions.
+- Vue nominative des parrains : repérer ceux qui n'ont pas encore signé, pour une relance manuelle ciblée.
+- Historique des révocations et des changements de statut : admin/journal.
+- Déblocage des parrainages verrouillés : admin/securite.
+- Import initial de la liste des parrains, en lien avec Personne 5.
+- Export CSV des données pour le suivi hors plateforme.
 
 ---
 
@@ -364,9 +157,7 @@ git push origin main
 La base de données utilise PostgreSQL via Supabase.
 
 ## 6.1 Table `profiles`
-
 Contient les profils des utilisateurs.
-
 Informations principales :
 
 - Identifiant utilisateur.
@@ -388,15 +179,11 @@ Rôles :
 - `parrain`
 
 ## 6.2 Table `secrets_parrains`
-
 Contient les informations sensibles nécessaires à la validation des signatures des parrains et marraines.
-
 Les données sensibles sont isolées des accès directs des utilisateurs.
 
 ## 6.3 Table `parrainages`
-
 Représente les relations entre filleuls et parrains.
-
 Chaque relation associe :
 
 - Un filleul.
@@ -407,15 +194,11 @@ Chaque relation associe :
 Une contrainte unique empêche la création de doublons pour une même paire filleul-parrain.
 
 ## 6.4 Table `journal_signatures`
-
 Conserve les événements liés aux opérations de signature et de révocation.
-
 Elle permet notamment le suivi des tentatives et des opérations effectuées.
 
 ## 6.5 Table `notification_outbox`
-
 Centralise les notifications à envoyer.
-
 Elle permet :
 
 - La mise en attente des notifications.
@@ -443,7 +226,6 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 ## 7.2 Fonctions Edge
 
 ### `notifier-signature`
-
 - Reçoit une demande de signature.
 - Vérifie l'identité de l'utilisateur.
 - Valide les données reçues.
@@ -451,7 +233,6 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 - Transmet les événements nécessaires au système de notifications.
 
 ### `traiter-notifications`
-
 - Récupère les notifications en attente.
 - Traite les envois.
 - Communique avec Resend.
@@ -459,7 +240,6 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 - Gère les tentatives et les échecs.
 
 ### `revoquer-signature`
-
 - Vérifie l'identité de l'utilisateur.
 - Contrôle les données de la demande.
 - Appelle la fonction SQL `revoquer()`.
@@ -502,11 +282,9 @@ ENVOI DES NOTIFICATIONS
 ## 8.2 Signature physique
 
 La signature doit être validée en présence physique du parrain ou de la marraine.
-
 Le parrain saisit son mot de passe de signature sur le dispositif utilisé par le filleul.
 
 Le backend :
-
 - Vérifie l'identité et les autorisations.
 - Vérifie le mot de passe de signature.
 - Vérifie l'état du parrainage.
@@ -534,7 +312,6 @@ signe
   v
 revoque
 ```
-
 Une nouvelle demande est possible après le délai d'une semaine prévu par les règles métier.
 
 ---
@@ -544,11 +321,8 @@ Une nouvelle demande est possible après le délai d'une semaine prévu par les 
 Le service Resend est utilisé pour l'envoi des emails.
 
 Expéditeur configuré :
-
 `notifications@mail.parrainagets-stic.app`
-
 Les notifications sont gérées par une file d'attente (`notification_outbox`).
-
 Le traitement automatique repose sur :
 
 - Une fonction Edge de traitement.
@@ -558,7 +332,6 @@ Le traitement automatique repose sur :
 - Resend.
 
 Le traitement automatique est programmé toutes les minutes.
-
 La limite de tentatives est fixée à cinq.
 
 ---
@@ -593,153 +366,8 @@ Les opérations sensibles ne doivent pas être réalisées directement par le fr
 
 ---
 
-# 11. ENVIRONNEMENT DE DÉVELOPPEMENT
-
-## 11.1 Prérequis
-
-- Windows, Linux ou macOS.
-- Node.js.
-- npm.
-- Git.
-- Visual Studio Code.
-- Compte GitHub.
-- Projet Supabase.
-
-## 11.2 Récupération du projet
-
-Cloner le dépôt :
-
-```powershell
-git clone https://github.com/danielkoffi191-maker/parrainage-stic.git
-```
-
-Accéder au projet :
-
-```powershell
-cd parrainage-stic
-```
-
-Vérifier la branche active :
-
-```powershell
-git branch
-```
-
-La branche attendue est :
-
-```text
-* main
-```
-
-## 11.3 Installation du frontend
-
-```powershell
-cd web
-npm install
-```
-
-## 11.4 Variables d'environnement
-
-Créer le fichier `web/.env.local` :
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-```
-
-Renseigner les valeurs fournies par le projet Supabase.
-
-Ne jamais publier ce fichier sur GitHub.
-
-## 11.5 Démarrage de l'application
-
-Depuis le dossier `web` :
-
-```powershell
-npm run dev
-```
-
-Application accessible à l'adresse :
-
-http://localhost:3000
-
-## 11.6 Commandes disponibles
-
-```powershell
-npm run dev
-npm run lint
-npm run build
-npm run start
-```
-
----
-
 # 12. CONVENTIONS DE DÉVELOPPEMENT
-
-## 12.1 Organisation Git
-
-Le projet utilise une seule branche :
-
-```text
-main
-```
-
-Toutes les modifications sont réalisées directement sur cette branche.
-
-La création de branches secondaires et l'utilisation de Pull Requests ne font pas partie du workflow actuel.
-
-## 12.2 Synchronisation du projet
-
-Avant de commencer à travailler :
-
-```powershell
-git switch main
-git pull --ff-only origin main
-```
-
-Après avoir effectué les modifications et les vérifications nécessaires :
-
-```powershell
-git add .
-git commit -m "description de la modification"
-git push origin main
-```
-
-## 12.3 Messages de commit
-
-Les messages de commit doivent être explicites et rédigés en français lorsque cela est possible.
-
-Exemples :
-
-```text
-feat: ajout d'une fonctionnalité
-fix: correction d'une anomalie
-docs: mise à jour de la documentation
-refactor: amélioration du code
-security: renforcement de la sécurité
-```
-
-## 12.4 Vérifications avant chaque envoi
-
-Avant de pousser les modifications :
-
-```powershell
-git status
-```
-
-Vérifier que les fichiers concernés sont bien ceux qui doivent être enregistrés.
-
-Pour contrôler la qualité et la compilation du frontend :
-
-```powershell
-cd web
-npm run lint
-npm run build
-```
-
-En cas de modifications de la base de données, vérifier également les migrations concernées.
-
-## 12.5 Règles de collaboration
+## 12.1 Règles de collaboration
 
 - Synchroniser régulièrement le dépôt.
 - Ne pas écraser les modifications d'un autre membre.
@@ -759,34 +387,6 @@ En cas de modifications de la base de données, vérifier également les migrati
 3. KEBE ORLI GIFT TRESOR
 4. KOFFI ANSAH MAX DANIEL
 5. KOUADIO YAO N'DA KONAN BORIS
-
----
-
-# 14. ÉTAT D'AVANCEMENT DU PROJET
-
-Les éléments suivants ont déjà été réalisés ou configurés :
-
-- Dépôt GitHub `parrainage-stic`.
-- Organisation Git simplifiée avec une seule branche : `main`.
-- Synchronisation de la branche locale `main` avec `origin/main`.
-- Base de données PostgreSQL.
-- Migrations 001 à 015.
-- Tables et relations principales.
-- Activation de la RLS.
-- Politiques d'accès.
-- Fonctions SQL de gestion et de signature.
-- Gestion des révocations.
-- Fonctions Edge de notification.
-- Intégration de Resend.
-- File d'attente des notifications.
-- Traitement automatique des notifications.
-- Configuration initiale du frontend Next.js.
-- Connexion technique de Supabase au frontend.
-- Intégration de l'interface administrateur.
-
-Les interfaces métier et leur intégration complète restent à développer et à valider.
-
-Le développement est centralisé sur la branche `main`, qui constitue l'unique branche locale et distante du dépôt.
 
 ---
 
