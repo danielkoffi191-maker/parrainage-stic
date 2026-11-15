@@ -1,7 +1,8 @@
 import { journalFictif } from "@/lib/admin/journal-fictif";
 import TableauJournal from "./TableauJournal";
 
-export default function PageJournal() {
+export default async function PageJournal() {
+  await new Promise((r) => setTimeout(r, 2000));
   return (
     <main className="mx-auto w-full max-w-5xl p-6">
       <h1 className="text-2xl font-semibold">Journal d&apos;audit</h1>

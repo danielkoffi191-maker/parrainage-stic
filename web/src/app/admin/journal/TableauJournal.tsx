@@ -1,11 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type {
-  ActionJournal,
-  CodeRetour,
-  EntreeJournal,
-} from "@/lib/admin/types";
+import type { ActionJournal, EntreeJournal } from "@/lib/admin/types";
+import { decrireCodeRetour } from "@/lib/admin/codes-retour";
 
 const libellesAction: Record<ActionJournal, string> = {
   signature: "Signature",
@@ -17,14 +14,6 @@ const couleursAction: Record<ActionJournal, string> = {
   signature: "bg-green-100 text-green-800",
   revocation: "bg-red-100 text-red-800",
   tentative_echouee: "bg-amber-100 text-amber-800",
-};
-
-const libellesCode: Record<CodeRetour, string> = {
-  ok: "OK",
-  mdp_invalide: "Mot de passe invalide",
-  bloque: "Parrainage bloqué",
-  statut_invalide: "Statut invalide",
-  erreur_configuration: "Erreur de configuration",
 };
 
 type Filtre = "toutes" | ActionJournal;
@@ -116,8 +105,9 @@ export default function TableauJournal({
                   className={`py-2 pr-4 ${
                     e.code_retour === "ok" ? "text-green-700" : "text-red-700"
                   }`}
+                  title={decrireCodeRetour(e.code_retour).explication}
                 >
-                  {libellesCode[e.code_retour]}
+                  {decrireCodeRetour(e.code_retour).libelle}
                 </td>
                 <td className="py-2 font-mono text-xs">
                   {e.adresse_ip ?? "—"}
