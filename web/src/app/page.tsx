@@ -42,15 +42,6 @@ export default function Accueil() {
             className="h-10 w-auto sm:h-11"
             priority
           />
-
-          <nav aria-label="Navigation principale">
-            <Link
-              href="/admin/dashboard"
-              className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#F4C01F] hover:bg-white/10"
-            >
-              Administration
-            </Link>
-          </nav>
         </div>
       </header>
 
@@ -58,7 +49,7 @@ export default function Accueil() {
       <main className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center sm:px-6">
         <section className="w-full max-w-3xl">
           <h1 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-            Bienvenue sur la plateforme officielle de parrainage.
+            Bienvenue sur la plateforme officielle de parrainage regroupant les deux promotions 25 INP et 26 INP TS STIC.
           </h1>
           <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             Mise en relation et validation d'engagement entre les filleuls et les parrains et marraines
