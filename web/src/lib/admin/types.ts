@@ -3,7 +3,7 @@ export type Statut = "en_attente" | "signe" | "revoque";
 
 export type Parrainage = {
   id: string;
-  filleul: { prenom: string; nom: string; promotion: Promotion };
+  filleul: { prenom: string; nom: string; promotion: Promotion | null };
   parrain: { prenom: string; nom: string };
   statut: Statut;
   date_creation: string;

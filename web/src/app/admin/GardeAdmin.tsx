@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NavigationAdmin from "./NavigationAdmin";
@@ -9,6 +10,10 @@ export default async function GardeAdmin({
 }: {
   children: ReactNode;
 }) {
+  // Cette garde dépend de la session de chaque visiteur : on indique à
+  // Next.js de la calculer à chaque requête, jamais à l'avance.
+  await connection();
+
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;

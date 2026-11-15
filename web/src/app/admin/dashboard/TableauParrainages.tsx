@@ -116,7 +116,7 @@ export default function TableauParrainages({
                 <td className="py-2 pr-4">
                   {p.filleul.prenom} {p.filleul.nom}
                 </td>
-                <td className="py-2 pr-4">{p.filleul.promotion}</td>
+                <td className="py-2 pr-4">{p.filleul.promotion ?? "—"}</td>
                 <td className="py-2 pr-4">
                   {p.parrain.prenom} {p.parrain.nom}
                 </td>
