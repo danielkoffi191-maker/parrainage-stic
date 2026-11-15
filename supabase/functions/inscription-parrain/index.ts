@@ -10,8 +10,7 @@
 // Réponse :
 //   { code: "ok" | "email_existe" | "donnees_invalides" | "erreur" }
 
-import "@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const enTetesCors = {
   "Access-Control-Allow-Origin": "*",
