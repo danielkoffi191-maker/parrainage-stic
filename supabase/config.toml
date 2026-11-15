@@ -448,3 +448,9 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/revoquer-signature/deno.json"
 entrypoint = "./functions/revoquer-signature/index.ts"
+
+[functions.inscription-parrain]
+enabled = true
+verify_jwt = false
+import_map = "./functions/inscription-parrain/deno.json"
+entrypoint = "./functions/inscription-parrain/index.ts"
