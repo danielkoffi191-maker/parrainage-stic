@@ -1,6 +1,12 @@
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import type { Parrainage, Promotion, Statut } from "./types";
+import type {
+  FilleulAdmin,
+  ParrainAdmin,
+  Parrainage,
+  Promotion,
+  Statut,
+} from "./types";
 
 type Embed<T> = T | T[] | null;
 type Profil = { prenom: string; nom: string; promotion?: string | null };
@@ -72,4 +78,104 @@ export async function chargerParrainages(): Promise<Parrainage[]> {
       date_revocation: l.date_revocation,
     };
   });
+}
+
+type LigneParrain = {
+  id: string;
+  prenom: string;
+  nom: string;
+  genre: string | null;
+  telephone: string | null;
+  chambre: string | null;
+  valide: boolean;
+  parrainages: { statut: Statut }[] | null;
+};
+
+export async function chargerParrains(): Promise<ParrainAdmin[]> {
+  await connection();
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      `
+      id,
+      prenom,
+      nom,
+      genre,
+      telephone,
+      chambre,
+      valide,
+      parrainages!parrainages_parrain_id_fkey(statut)
+    `,
+    )
+    .eq("role", "parrain")
+    .order("nom");
+
+  if (error) {
+    throw new Error(`Lecture des parrains impossible : ${error.message}`);
+  }
+
+  const lignes = (data ?? []) as unknown as LigneParrain[];
+
+  return lignes.map((l) => ({
+    id: l.id,
+    prenom: l.prenom,
+    nom: l.nom,
+    genre: l.genre === "marraine" ? "marraine" : "parrain",
+    telephone: l.telephone,
+    chambre: l.chambre,
+    valide: l.valide,
+    parrainages: l.parrainages ?? [],
+  }));
+}
+
+type LigneFilleul = {
+  id: string;
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  promotion: string | null;
+  parrainages: { statut: Statut }[] | null;
+};
+
+export async function chargerFilleuls(): Promise<FilleulAdmin[]> {
+  await connection();
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      `
+      id,
+      prenom,
+      nom,
+      email,
+      telephone,
+      promotion,
+      parrainages!parrainages_filleul_id_fkey(statut)
+    `,
+    )
+    .eq("role", "filleul")
+    .eq("valide", true)
+    .order("nom");
+
+  if (error) {
+    throw new Error(`Lecture des filleuls impossible : ${error.message}`);
+  }
+
+  const lignes = (data ?? []) as unknown as LigneFilleul[];
+
+  return lignes.map((l) => ({
+    id: l.id,
+    prenom: l.prenom,
+    nom: l.nom,
+    email: l.email,
+    telephone: l.telephone,
+    promotion: versPromotion(l.promotion),
+    parrainages: l.parrainages ?? [],
+  }));
 }

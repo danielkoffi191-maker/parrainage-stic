@@ -39,6 +39,7 @@ export type ParrainAdmin = {
   genre: Genre;
   telephone: string | null;
   chambre: string | null;
+  valide?: boolean;
   parrainages: { statut: Statut }[];
 };
 
@@ -68,7 +69,7 @@ export type FilleulAdmin = {
   id: string;
   prenom: string;
   nom: string;
-  promotion: Promotion;
+  promotion: Promotion | null;
   email: string;
   telephone: string | null;
   parrainages: { statut: Statut }[];
