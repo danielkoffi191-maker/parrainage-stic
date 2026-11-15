@@ -20,7 +20,15 @@ function sAbonner(callback: () => void) {
 const estSombre = () => document.documentElement.classList.contains("dark");
 const coteServeur = () => null; // inconnu côté serveur
 
-export default function BoutonTheme() {
+type Props = {
+  /**
+   * true : bouton placé dans l'en-tête d'une page (aligné avec les autres boutons).
+   * Sa présence masque automatiquement le bouton flottant (voir globals.css).
+   */
+  integre?: boolean;
+};
+
+export default function BoutonTheme({ integre = false }: Props) {
   const sombre = useSyncExternalStore(sAbonner, estSombre, coteServeur);
 
   function basculer() {
@@ -42,7 +50,12 @@ export default function BoutonTheme() {
       onClick={basculer}
       aria-label={libelle}
       title={libelle}
-      className="absolute right-3 top-3 z-50 flex h-9 w-9 sm:right-5 sm:top-5 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-bordure bg-white text-titre shadow-sm transition-colors hover:border-accent hover:text-accent-survol focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/20 dark:bg-white/10 dark:text-accent dark:hover:bg-white/20"
+      data-theme-integre={integre ? "" : undefined}
+      className={`${
+        integre
+          ? "h-10 w-10 shrink-0"
+          : "bouton-theme-flottant absolute right-3 top-3 z-50 h-9 w-9 sm:right-5 sm:top-5 sm:h-10 sm:w-10"
+      } flex items-center justify-center rounded-full border border-bordure bg-white text-titre shadow-sm transition-colors hover:border-accent hover:text-accent-survol focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:border-white/20 dark:bg-white/10 dark:text-accent dark:hover:bg-white/20`}
     >
       {/* Icône choisie en CSS : visible même avant le chargement du JavaScript */}
       <span className="dark:hidden">

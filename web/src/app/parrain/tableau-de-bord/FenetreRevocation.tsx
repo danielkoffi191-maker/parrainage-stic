@@ -66,7 +66,7 @@ export default function FenetreRevocation({ parrainage, onFermer, onRevoque }: P
             setErreur(
               reponse?.status === 401
                 ? "Votre session a expiré. Reconnectez-vous."
-                : corps?.message ?? "La révocation a échoué. Réessayez dans un instant."
+                : "Le serveur n'a pas pu traiter la révocation. Réessayez dans un instant."
             );
             return;
           }

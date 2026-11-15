@@ -67,3 +67,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Une page qui affiche le bouton jour/nuit dans son en-tête masque le bouton flottant. */
+body:has([data-theme-integre]) .bouton-theme-flottant {
+  display: none;
+}

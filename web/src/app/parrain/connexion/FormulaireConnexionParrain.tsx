@@ -94,6 +94,10 @@ export default function FormulaireConnexionParrain() {
         return;
       }
 
+      // Ne pas laisser l'e-mail et le mot de passe en mémoire après la connexion.
+      setEmail("");
+      setMotDePasse("");
+      setAfficherMdp(false);
       router.replace(pageDeSuite());
       router.refresh();
     } catch {

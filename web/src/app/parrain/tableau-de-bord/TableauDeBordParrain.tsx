@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import BoutonTheme from "@/components/BoutonTheme";
 import { createClient } from "@/lib/supabase/clients";
 import FenetreRevocation from "./FenetreRevocation";
 import OngletProfil, { type ProfilComplet } from "./OngletProfil";
@@ -57,6 +58,11 @@ export function formaterDate(iso: string | null): string {
   });
 }
 
+/** Minuscules sans accents, pour une recherche tolérante (« ismael » trouve « Ismaël »). */
+function normaliser(texte: string): string {
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
 export function nomComplet(p: Parrainage): string {
   if (!p.nom && !p.prenom) return "Nom non disponible";
   return `${p.prenom ?? ""} ${p.nom ?? ""}`.trim();
@@ -71,6 +77,7 @@ export default function TableauDeBordParrain() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [nomsIndisponibles, setNomsIndisponibles] = useState(false);
   const [filtre, setFiltre] = useState<Filtre>("tous");
+  const [recherche, setRecherche] = useState("");
   const [aRevoquer, setARevoquer] = useState<Parrainage | null>(null);
   const [cible, setCible] = useState<string | null>(null);
 
@@ -187,16 +194,21 @@ export default function TableauDeBordParrain() {
 
   async function seDeconnecter() {
     await createClient().auth.signOut();
-    router.replace(PAGE_CONNEXION);
-    router.refresh();
+    // Rechargement complet : efface toutes les données gardées en mémoire par le site
+    // (formulaire de connexion, liste des filleuls…).
+    window.location.replace(PAGE_CONNEXION);
   }
 
   const compte = (s: Statut) =>
     parrainages.filter((p) => p.statut === s).length;
-  const visibles =
-    filtre === "tous"
-      ? parrainages
-      : parrainages.filter((p) => p.statut === filtre);
+  const termes = normaliser(recherche).split(/\s+/).filter(Boolean);
+  const visibles = parrainages.filter((p) => {
+    if (filtre !== "tous" && p.statut !== filtre) return false;
+    if (termes.length === 0) return true;
+    // Chaque mot tapé doit se trouver dans le prénom ou le nom (ordre libre).
+    const nom = normaliser(`${p.prenom ?? ""} ${p.nom ?? ""}`);
+    return termes.every((t) => nom.includes(t));
+  });
 
   const filtres: { cle: Filtre; libelle: string; nombre: number }[] = [
     { cle: "tous", libelle: "Tous", nombre: parrainages.length },
@@ -222,15 +234,18 @@ export default function TableauDeBordParrain() {
   return (
     <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
       <div className="mx-auto w-full max-w-4xl">
-        <header className="flex items-center justify-between gap-3 pr-12 sm:pr-16">
+        <header className="flex items-center justify-between gap-3">
           <Logo largeur={110} priority />
-          <button
-            type="button"
-            onClick={seDeconnecter}
-            className="rounded-lg border border-bordure px-3 py-2 text-sm font-medium text-titre transition-colors hover:border-accent dark:border-white/25 dark:text-white dark:hover:border-accent"
-          >
-            Déconnexion
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={seDeconnecter}
+              className="h-10 rounded-full border border-bordure bg-white px-4 text-sm font-medium text-titre shadow-sm transition-colors hover:border-accent dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+            >
+              Déconnexion
+            </button>
+            <BoutonTheme integre />
+          </div>
         </header>
 
         <div className="mt-8">
@@ -394,6 +409,49 @@ export default function TableauDeBordParrain() {
                 </div>
               </div>
 
+              {parrainages.length > 0 && (
+                <div className="relative mt-4">
+                  <label htmlFor="recherche-filleul" className="sr-only">
+                    Rechercher un filleul par son nom
+                  </label>
+                  <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-texte-doux"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    id="recherche-filleul"
+                    type="text"
+                    inputMode="search"
+                    enterKeyHint="search"
+                    placeholder="Rechercher un filleul par son nom…"
+                    value={recherche}
+                    onChange={(e) => setRecherche(e.target.value)}
+                    autoComplete="off"
+                    className="block w-full rounded-lg border border-bordure bg-champ py-2.5 pl-10 pr-10 text-base text-texte outline-none transition placeholder:text-texte-doux/70 focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40"
+                  />
+                  {recherche && (
+                    <button
+                      type="button"
+                      onClick={() => setRecherche("")}
+                      aria-label="Effacer la recherche"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-0.5 text-lg leading-none text-texte-doux hover:text-titre"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              )}
+
               {nomsIndisponibles && parrainages.length > 0 && (
                 <p className="mt-4 rounded-lg bg-champ px-3 py-2 text-xs text-texte-doux">
                   Le nom des filleuls n&apos;est pas encore disponible (vue «
@@ -405,7 +463,11 @@ export default function TableauDeBordParrain() {
                 <p className="py-10 text-center text-sm text-texte-doux">
                   {parrainages.length === 0
                     ? "Vous n'avez pas encore de filleul. Les demandes de parrainage apparaîtront ici."
-                    : "Aucun parrainage avec ce statut."}
+                    : termes.length > 0
+                      ? `Aucun filleul ne correspond à « ${recherche.trim()} »${
+                          filtre !== "tous" ? " avec ce statut" : ""
+                        }.`
+                      : "Aucun parrainage avec ce statut."}
                 </p>
               ) : (
                 <ul className="mt-4 divide-y divide-bordure">

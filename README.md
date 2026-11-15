@@ -65,7 +65,8 @@ Le parrain ou la marraine peut :
 - Consulter ses filleuls.
 - Consulter les relations de parrainage qui le concernent.
 - Valider physiquement une signature à l'aide de son mot de passe de signature.
-- Révoquer une signature selon les règles définies.
+- Révoquer une signature selon les règles définies (mot de passe de signature exigé).
+- Modifier ses coordonnées (téléphone et chambre).
 
 ---
 
@@ -151,6 +152,7 @@ parrainage-stic/
 ├── supabase/
 │   ├── .gitignore
 │   ├── config.toml
+│   ├── seed.sql                      (données de test, base locale uniquement)
 │   │
 │   ├── functions/
 │   │   ├── notifier-signature/
@@ -182,7 +184,10 @@ parrainage-stic/
 │       ├── 012_integrer_notifications_signer.sql
 │       ├── 013_claim_notification_outbox.sql
 │       ├── 014_limit_notification_attempts.sql
-│       └── 015_create_revoquer.sql
+│       ├── 015_create_revoquer.sql
+│       ├── 016_create_filleuls_du_parrain.sql
+│       ├── 017_create_modifier_profil_parrain.sql
+│       └── 018_revoquer_avec_mot_de_passe.sql
 │
 └── web/
     ├── .gitignore
@@ -193,15 +198,26 @@ parrainage-stic/
     ├── tsconfig.json
     ├── eslint.config.mjs
     ├── public/
+    │   ├── logo-tic-jour.png         (logo pour fond clair)
+    │   └── logo-tic-nuit.png         (logo pour fond bleu marine)
     └── src/
         ├── app/
         │   ├── (auth)/
+        │   │   └── connexion/en-attente/   (page commune « En attente de validation »)
         │   ├── admin/
         │   ├── filleul/
         │   ├── parrain/
+        │   │   ├── connexion/              (connexion parrain)
+        │   │   ├── tableau-de-bord/        (filleuls, révocation, profil)
+        │   │   ├── creer-compte/
+        │   │   └── mot-de-passe-signature/
         │   ├── layout.tsx
         │   ├── page.tsx
-        │   └── globals.css
+        │   └── globals.css           (couleurs de la charte, mode jour/nuit)
+        │
+        ├── components/
+        │   ├── Logo.tsx              (logo jour/nuit automatique)
+        │   └── BoutonTheme.tsx       (bouton jour/nuit)
         │
         └── lib/
             ├── admin/
@@ -437,8 +453,15 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 | `current_user_role()` | Récupérer le rôle de l'utilisateur. |
 | `ajouter_parrain()` | Ajouter un parrain ou une marraine. |
 | `signer()` | Traiter la validation d'une signature. |
-| `revoquer()` | Révoquer une signature. |
+| `revoquer()` | Révoquer une signature après vérification du mot de passe de signature (migration 018). |
+| `modifier_profil_parrain()` | Permettre au parrain connecté de modifier son téléphone et sa chambre (migration 017). |
 | `reclamer_notifications()` | Récupérer les notifications à traiter. |
+
+Vue utilisée par l'espace parrain :
+
+| Vue | Responsabilité |
+|---|---|
+| `filleuls_du_parrain` | Donner au parrain connecté le nom, le prénom et la promotion de **ses** filleuls uniquement (migration 016). |
 
 ## 7.2 Fonctions Edge
 
@@ -453,7 +476,8 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 ### `traiter-notifications`
 
 - Récupère les notifications en attente.
-- Traite les envois.
+- Construit les e-mails (charte TIC, version HTML et version texte).
+- Ajoute dans l'e-mail du parrain les informations du filleul et l'encadré « Ce n'était pas moi ».
 - Communique avec Resend.
 - Met à jour l'état des notifications.
 - Gère les tentatives et les échecs.
@@ -461,9 +485,20 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 ### `revoquer-signature`
 
 - Vérifie l'identité de l'utilisateur.
-- Contrôle les données de la demande.
+- Contrôle les données de la demande : `parrainage_id` et `mdp_signature` (obligatoire).
 - Appelle la fonction SQL `revoquer()`.
-- Retourne le résultat de l'opération.
+- Retourne le résultat de l'opération :
+
+| Code | Signification |
+|---|---|
+| `ok` | Signature révoquée. |
+| `mdp_invalide` | Mot de passe de signature incorrect. |
+| `bloque` | Trop de tentatives : révocation bloquée (24 h ou définitivement). |
+| `statut_invalide` | Le parrainage n'est pas signé. |
+| `acces_refuse` | Le parrainage n'appartient pas au parrain connecté. |
+| `erreur_configuration` | Aucun mot de passe de signature n'est configuré pour ce parrain. |
+
+**Ordre de déploiement :** appliquer la migration 018 puis déployer immédiatement `revoquer-signature`.
 
 ---
 
@@ -537,6 +572,74 @@ revoque
 
 Une nouvelle demande est possible après le délai d'une semaine prévu par les règles métier.
 
+La révocation exige le **mot de passe de signature** du parrain. Les mêmes règles de blocage que la signature s'appliquent, avec les mêmes compteurs sur le parrainage :
+
+- trois échecs consécutifs : révocation bloquée pendant 24 heures ;
+- cinq échecs cumulés : blocage définitif ;
+- chaque tentative est enregistrée dans `journal_signatures`.
+
+## 8.5 Espace parrain (interface)
+
+| Page | Rôle |
+|---|---|
+| `/parrain/connexion` | Connexion avec l'e-mail et le **mot de passe de connexion**. Vérifie que le compte est un parrain validé. |
+| `/parrain/tableau-de-bord` | Espace du parrain, en deux onglets (voir ci-dessous). |
+| `/connexion/en-attente?role=parrain` | Page commune (filleul / parrain) affichée quand le compte n'est pas encore validé. |
+
+Après la connexion :
+
+- un compte parrain validé arrive sur le tableau de bord ;
+- un compte non validé est redirigé vers la page « En attente de validation » ;
+- un compte qui n'est pas un parrain est refusé, avec un lien vers la connexion filleul.
+
+**Onglet « Mes filleuls »**
+
+- Statistiques : en attente, signés, révoqués.
+- Liste des filleuls avec leur statut et la date correspondante.
+- Filtres par statut et **recherche par nom** (sans tenir compte des accents ni des majuscules).
+- Bouton **Révoquer** sur les parrainages signés : fenêtre de confirmation, saisie du mot de passe de signature, puis écran de confirmation avec la date et l'heure.
+
+**Onglet « Mon profil »**
+
+- Nom, prénom, e-mail et rôle en lecture seule (gérés par l'administrateur).
+- Téléphone et chambre modifiables via `modifier_profil_parrain()`.
+- Changement du mot de passe de connexion (Supabase Auth). Le mot de passe de signature n'est pas modifié ici.
+
+**Règles respectées**
+
+- Aucune écriture directe dans les tables : uniquement des fonctions SQL et des fonctions Edge.
+- Toutes les erreurs sont affichées en français.
+- Pages testées sur mobile et sur ordinateur, en mode jour et en mode nuit.
+- La déconnexion recharge complètement la page pour effacer les données gardées en mémoire.
+
+## 8.6 Lien « Ce n'était pas moi »
+
+Après chaque signature, le parrain reçoit un e-mail contenant les informations du filleul (nom, promotion, chambre, téléphone, date de signature) et un bouton **« Révoquer cette signature »**.
+
+Ce bouton ouvre :
+
+```text
+/parrain/tableau-de-bord?parrainage=<identifiant du parrainage>
+```
+
+- Si le parrain n'est pas connecté, il passe par la page de connexion puis revient automatiquement sur ce lien (paramètre `?suite=`, limité aux pages `/parrain/…`).
+- Le filleul concerné est encadré en jaune et un bandeau propose de révoquer la signature.
+- Le bandeau disparaît après la révocation, avec la croix ×, ou au rechargement de la page.
+
+## 8.7 Charte graphique et mode jour / nuit
+
+| Rôle | Couleur |
+|---|---|
+| Fond en mode nuit (bleu marine du logo) | `#172A40` |
+| Accent : boutons, liens (jaune du logo) | `#F4C01F` |
+| Jaune au survol | `#E0AD0F` |
+| Titres sur fond clair | `#16235C` |
+
+- Mode jour : fond blanc. Mode nuit : fond bleu marine.
+- Au premier chargement, le site suit le réglage de l'appareil ; ensuite, le choix fait avec le bouton jour/nuit est gardé dans le navigateur.
+- Les couleurs sont disponibles comme classes Tailwind : `bg-fond`, `bg-carte`, `text-titre`, `text-texte`, `text-texte-doux`, `bg-accent`, `hover:bg-accent-survol`, `text-sur-accent`, `border-bordure`, `bg-champ`, `text-erreur`, `bg-erreur-fond`.
+- Composants réutilisables : `<Logo />` (choisit tout seul la version jour ou nuit) et `<BoutonTheme />` (flottant par défaut, ou `<BoutonTheme integre />` dans un en-tête).
+
 ---
 
 # 9. SYSTÈME DE NOTIFICATIONS
@@ -557,9 +660,23 @@ Le traitement automatique repose sur :
 - `pg_net`.
 - Resend.
 
-Le traitement automatique est programmé toutes les minutes.
+Le traitement automatique est programmé toutes les minutes (tâche `pg_cron` : `traiter-notifications-chaque-minute`).
 
 La limite de tentatives est fixée à cinq.
+
+Secrets de la fonction `traiter-notifications` :
+
+| Secret | Rôle |
+|---|---|
+| `RESEND_API_KEY` | Clé d'envoi Resend (obligatoire). |
+| `SITE_URL` | Adresse publique du site, pour le bouton « Révoquer cette signature ». Sans elle, l'e-mail est envoyé sans bouton. |
+| `LOGO_URL` | Adresse publique du logo de l'e-mail (par exemple dans le stockage Supabase). Sans elle, le logo est cherché sur `SITE_URL`. |
+
+```bash
+supabase secrets set SITE_URL=https://adresse-du-site LOGO_URL=https://…/logo-tic-nuit.png
+```
+
+Le logo ne peut pas s'afficher depuis une adresse `localhost` : les messageries doivent pouvoir le télécharger sur Internet.
 
 ---
 
@@ -672,6 +789,66 @@ npm run build
 npm run start
 ```
 
+## 11.7 Base de données locale (Docker)
+
+Une copie complète de la base peut tourner sur l'ordinateur pour tester sans toucher aux données de l'équipe.
+
+Prérequis : **Docker Desktop** installé et ouvert.
+
+Depuis la racine `parrainage-stic` :
+
+```bash
+./web/node_modules/.bin/supabase start       # démarre la base locale
+./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 018 + seed.sql
+```
+
+Studio local : http://127.0.0.1:54323
+
+Dans `web/.env.local`, utiliser les valeurs affichées par `supabase start` :
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<clé publishable locale>
+```
+
+Pour revenir à la base de l'équipe, remettre ses valeurs puis **redémarrer `npm run dev`**.
+
+**Comptes de test créés par `seed.sql`** (mot de passe de connexion : `test1234`) :
+
+| Compte | Rôle | Détail |
+|---|---|---|
+| `parrain@test.com` | parrain | mot de passe de signature : `signature1234` |
+| `aya@test.com` | filleule | parrainage signé |
+| `ismael@test.com` | filleul | parrainage en attente |
+| `marie@test.com` | filleule | parrainage révoqué |
+| `admin@test.com` | administrateur | — |
+
+**Fonctions Edge en local** (nécessaires pour la révocation et les e-mails) :
+
+```bash
+./web/node_modules/.bin/supabase functions serve --env-file supabase/functions/.env
+```
+
+- Une seule commande `functions serve` à la fois.
+- Lancer `db reset` **avant** `functions serve` (le reset redémarre les conteneurs).
+- `supabase/functions/.env` contient `RESEND_API_KEY`, `SITE_URL`, `LOGO_URL` et n'est jamais publié sur GitHub.
+
+**Tester sur un téléphone** (même réseau Wi-Fi) : remplacer `127.0.0.1` par l'adresse réseau de l'ordinateur (ligne `Network` de `npm run dev`) dans `NEXT_PUBLIC_SUPABASE_URL`, redémarrer `npm run dev`, puis ouvrir `http://<adresse>:3000` sur le téléphone. Les adresses du réseau local sont autorisées dans `next.config.ts` (`allowedDevOrigins`).
+
+## 11.8 Appliquer les migrations sur la base de l'équipe
+
+Les commandes visent la base **locale** par défaut. L'option `--remote` vise la base de l'équipe.
+
+```bash
+./web/node_modules/.bin/supabase link --project-ref sgoefbqqutwdgxrjmzmd
+./web/node_modules/.bin/supabase migration list --remote
+./web/node_modules/.bin/supabase db push --remote --dry-run   # vérification, ne modifie rien
+./web/node_modules/.bin/supabase db push --remote             # après validation du responsable base de données
+./web/node_modules/.bin/supabase functions deploy <nom-de-la-fonction>
+```
+
+`seed.sql` n'est jamais appliqué sur la base de l'équipe.
+
 ---
 
 # 12. CONVENTIONS DE DÉVELOPPEMENT
@@ -770,7 +947,7 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Organisation Git simplifiée avec une seule branche : `main`.
 - Synchronisation de la branche locale `main` avec `origin/main`.
 - Base de données PostgreSQL.
-- Migrations 001 à 015.
+- Migrations 001 à 018.
 - Tables et relations principales.
 - Activation de la RLS.
 - Politiques d'accès.
@@ -783,6 +960,11 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Configuration initiale du frontend Next.js.
 - Connexion technique de Supabase au frontend.
 - Intégration de l'interface administrateur.
+- Charte graphique TIC : logo, couleurs, mode jour / nuit.
+- Espace parrain : connexion, tableau de bord, recherche, révocation avec mot de passe de signature, onglet « Mon profil ».
+- Page commune « En attente de validation ».
+- E-mail de signature au parrain avec le lien « Ce n'était pas moi ».
+- Base de données locale (Docker) avec données de test (`seed.sql`).
 
 Les interfaces métier et leur intégration complète restent à développer et à valider.
 
