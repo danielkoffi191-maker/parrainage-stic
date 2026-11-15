@@ -454,3 +454,15 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/inscription-parrain/deno.json"
 entrypoint = "./functions/inscription-parrain/index.ts"
+
+[functions.reinitialiser-signature]
+enabled = true
+verify_jwt = false
+import_map = "./functions/reinitialiser-signature/deno.json"
+entrypoint = "./functions/reinitialiser-signature/index.ts"
+
+[functions.definir-mot-de-passe-signature]
+enabled = true
+verify_jwt = false
+import_map = "./functions/definir-mot-de-passe-signature/deno.json"
+entrypoint = "./functions/definir-mot-de-passe-signature/index.ts"

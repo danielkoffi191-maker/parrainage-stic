@@ -47,7 +47,7 @@ export default function FormulaireReinitialisation() {
         });
       } else {
         // Procédure custom (mot de passe de signature) : Edge Function backend.
-        await fetch(
+        const res = await fetch(
           `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/reinitialiser-signature`,
           {
             method: "POST",
@@ -55,9 +55,12 @@ export default function FormulaireReinitialisation() {
               "Content-Type": "application/json",
               Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}`,
             },
-            body: JSON.stringify({ email: email.trim().toLowerCase() }),
+            body: JSON.stringify({ email: email.trim().toLowerCase(), base_url: window.location.origin }),
           }
         );
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
       }
 
       // Même message dans tous les cas (on ne révèle pas si l'e-mail a un compte).
