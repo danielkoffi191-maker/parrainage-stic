@@ -7,6 +7,17 @@ import { createClient } from "@/lib/supabase/clients";
 
 const PAGE_APRES_CONNEXION = "/parrain/tableau-de-bord";
 
+/**
+ * Page où renvoyer après connexion (paramètre ?suite=...).
+ * Utilisé par le lien « Ce n'était pas moi » des e-mails.
+ * Seules les pages de l'espace parrain sont acceptées (évite les redirections externes).
+ */
+function pageDeSuite(): string {
+  const suite = new URLSearchParams(window.location.search).get("suite");
+  if (suite && suite.startsWith("/parrain/") && !suite.startsWith("//")) return suite;
+  return PAGE_APRES_CONNEXION;
+}
+
 /** Traduit les erreurs de Supabase Auth en messages lisibles. */
 function messageErreur(message: string): string {
   const m = message.toLowerCase();
@@ -77,12 +88,13 @@ export default function FormulaireConnexionParrain() {
       }
 
       if (!profil.valide) {
+        // Pas une erreur : le compte attend la validation de l'administrateur.
         await supabase.auth.signOut();
-        setErreur("Votre compte n'est pas encore activé par l'administrateur.");
+        router.replace("/connexion/en-attente?role=parrain");
         return;
       }
 
-      router.replace(PAGE_APRES_CONNEXION);
+      router.replace(pageDeSuite());
       router.refresh();
     } catch {
       setErreur(messageErreur("network"));
