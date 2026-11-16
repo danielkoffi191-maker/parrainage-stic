@@ -1,4 +1,6 @@
-// web/src/app/page.tsx : page d'accueil, centrée et responsive, thème nuit
+// web/src/app/page.tsx : première page, tient sur une seule page sans défilement
+// Téléphone : logo centré dans le corps, au-dessus du titre.
+// Grand écran : logo à l'extrême gauche, dans l'en-tête.
 import Image from "next/image";
 import Link from "next/link";
 import { Montserrat } from "next/font/google";
@@ -9,108 +11,89 @@ const police = Montserrat({
   display: "swap",
 });
 
-// Icônes en SVG (aucune dépendance, couleur héritée du texte)
-function IconeFilleul() {
-  return (
-    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-    </svg>
-  );
-}
+// Apparition en fondu avec un délai en secondes
+const apparition = (delai: number) => ({
+  animation: `apparition 2.2s cubic-bezier(0.25, 0.8, 0.25, 1) ${delai}s both`,
+});
 
-function IconeParrain() {
-  return (
-    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z" />
-      <path d="M9 12l2 2 4-4" />
-    </svg>
-  );
+const ANIMATIONS = `
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
 }
+`;
+
+// Délai avant l'affichage du texte qui suit le titre
+const DELAI_SUITE = 0.6;
 
 export default function Accueil() {
   return (
-    <div className={`${police.className} flex min-h-screen flex-col bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
-      {/* En-tête */}
-      <header className="sticky top-0 z-10 border-b border-white/10 bg-[#172A40]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+    <div className={`${police.className} flex h-dvh flex-col overflow-hidden bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
+      <style>{ANIMATIONS}</style>
+
+      {/* En-tête : visible seulement sur grand écran, logo à l'extrême gauche */}
+      <header className="hidden shrink-0 border-b border-white/10 sm:block">
+        <div className="flex items-center px-6 py-3">
           <Image
             src="/logo-tic-nuit.png"
             alt="Logo STIC"
-            width={44}
-            height={44}
-            className="h-10 w-auto sm:h-11"
+            width={160}
+            height={160}
+            className="block h-10 w-auto"
             priority
           />
         </div>
       </header>
 
-      {/* Contenu principal */}
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center sm:px-6">
-        <section className="w-full max-w-3xl">
-          <h1 className="mb-6 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
-            Bienvenue sur la plateforme officielle de parrainage regroupant les deux promotions 25 INP et 26 INP TS STIC.
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-4 text-center sm:px-6">
+        <section className="flex w-full max-w-4xl flex-col items-center">
+          {/* Logo centré dans le corps : visible seulement sur téléphone */}
+          <div style={apparition(0.1)} className="mb-6 flex w-full justify-center sm:hidden">
+            <Image
+              src="/logo-tic-nuit.png"
+              alt="Logo STIC"
+              width={160}
+              height={160}
+              className="block h-20 w-auto"
+              priority
+            />
+          </div>
+
+          <h1
+            style={apparition(0.3)}
+            className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl"
+          >
+            Bienvenue sur la plateforme officielle de parrainage.
           </h1>
-          <p className="mx-auto mb-10 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Mise en relation et validation d'engagement entre les filleuls et les parrains et marraines
-            des promotions 25 INP et 26 INP.
-          </p>
 
-          {/* Cartes d'accès par rôle */}
-          <div className="grid grid-cols-1 gap-5 text-left sm:grid-cols-2">
-            {/* Filleul */}
-            <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/5 p-6 transition hover:border-[#F4C01F]/50 hover:bg-white/[0.07]">
-              <div>
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#F4C01F]/15 text-[#F4C01F]">
-                    <IconeFilleul />
-                  </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#F4C01F]">Espace filleul</span>
-                </div>
-                <h2 className="mb-2 text-xl font-bold text-white">Je suis filleul(e)</h2>
-                <p className="mb-6 text-sm leading-relaxed text-slate-300">
-                  Consultez la liste des parrains, suivez l'état de vos demandes et faites valider votre engagement.
-                </p>
-              </div>
-              <div>
-                <Link
-                  href="/connexion"
-                  className="block w-full rounded-lg bg-[#F4C01F] px-5 py-3 text-center text-sm font-bold text-[#172A40] transition hover:bg-[#E0AD0F]"
-                >
-                  Se connecter
-                </Link>
-              </div>
-            </div>
+          {/* Texte qui suit */}
+          <div style={apparition(DELAI_SUITE)} className="flex flex-col items-center">
+            <p className="mx-auto mt-8 max-w-2xl text-sm leading-relaxed text-slate-300 sm:mt-10 sm:text-xl">
+              Ce site permet aux étudiants TS STIC 26 INP de consulter la liste de leurs parrains et marraines,
+              puis de faire valider leur parrainage en ligne.
+            </p>
 
-            {/* Parrain */}
-            <div className="flex flex-col justify-between rounded-xl border border-white/10 bg-white/5 p-6 transition hover:border-[#F4C01F]/50 hover:bg-white/[0.07]">
-              <div>
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="inline-grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-[#F4C01F]/15 text-[#F4C01F]">
-                    <IconeParrain />
-                  </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#F4C01F]">Espace parrain / marraine</span>
-                </div>
-                <h2 className="mb-2 text-xl font-bold text-white">Je suis parrain</h2>
-                <p className="mb-6 text-sm leading-relaxed text-slate-300">
-                  Accédez à votre tableau de bord pour suivre vos filleuls, valider une signature ou révoquer un engagement.
-                </p>
-              </div>
-              <div>
-                <Link
-                  href="/parrain/connexion"
-                  className="block w-full rounded-lg border-2 border-[#F4C01F] px-5 py-3 text-center text-sm font-bold text-[#F4C01F] transition hover:bg-[#F4C01F] hover:text-[#172A40]"
-                >
-                  Accéder à mon espace
-                </Link>
-              </div>
-            </div>
+            <p className="mt-6 text-sm text-slate-300 sm:mt-8 sm:text-lg">
+              Pour accéder à votre espace,
+              <br />
+              <Link
+                href="/acces"
+                className="group relative inline-block font-bold text-[#F4C01F] transition duration-500 hover:text-[#E0AD0F]"
+              >
+                Connectez-vous
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 left-0 block h-0.5 w-full origin-left scale-x-0 bg-[#F4C01F] transition-transform duration-500 ease-out group-hover:scale-x-100"
+                />
+              </Link>
+              .
+            </p>
           </div>
         </section>
       </main>
 
-      {/* Pied de page */}
-      <footer className="border-t border-white/10 px-4 py-6 text-center text-xs text-slate-400 sm:px-6">
+      {/* Pied de page compact */}
+      <footer className="shrink-0 border-t border-white/10 px-4 py-3 text-center text-xs text-slate-400 sm:px-6">
         <p>© 2026 - Plateforme de Parrainage TS STIC</p>
       </footer>
     </div>
