@@ -81,7 +81,7 @@ export default function TableauInscriptions({
                       {f.telephone ?? "—"}
                     </div>
                   </td>
-                  <td className="py-2 pr-4">{f.promotion}</td>
+                  <td className="py-2 pr-4">{f.promotion ?? "—"}</td>
                   <td className="whitespace-nowrap py-2 pr-4">
                     {formaterDate(f.date_creation)}
                   </td>

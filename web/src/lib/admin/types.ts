@@ -51,7 +51,7 @@ export type FilleulInscrit = {
   nom: string;
   email: string;
   telephone: string | null;
-  promotion: Promotion;
+  promotion: Promotion | null;
   date_creation: string;
 };
 
