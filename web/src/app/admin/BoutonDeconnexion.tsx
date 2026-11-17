@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/clients";
 
-export default function BoutonDeconnexion() {
+export default function BoutonDeconnexion({
+  surFondSombre = false,
+}: {
+  surFondSombre?: boolean;
+}) {
   const router = useRouter();
 
   async function seDeconnecter() {
@@ -17,7 +21,11 @@ export default function BoutonDeconnexion() {
     <button
       type="button"
       onClick={seDeconnecter}
-      className="shrink-0 rounded-full border border-black/10 px-3 py-1 text-sm hover:bg-black/5"
+      className={`shrink-0 rounded-full border px-3 py-1 text-sm transition-colors ${
+        surFondSombre
+          ? "border-white/30 text-white hover:bg-white/10"
+          : "border-black/10 hover:bg-black/5"
+      }`}
     >
       Se déconnecter
     </button>

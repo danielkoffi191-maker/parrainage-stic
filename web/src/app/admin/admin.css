@@ -1,0 +1,53 @@
+/* Habillage du back-office. Tout est limité à la classe .admin-ui :
+   aucune autre page du site n'est affectée. */
+
+.admin-ui {
+  /* Palette issue des consignes de design */
+  --admin-fond: #172a40;
+  --admin-accent: #f4c01f;
+  --admin-accent-survol: #e0ad0f;
+  --admin-titre: #16235c;
+
+  /* Les filtres actifs des tableaux utilisent bg-foreground / text-background :
+     dans le back-office, ils deviennent bleu marine avec un texte blanc. */
+  --foreground: #172a40;
+  --background: #ffffff;
+
+  min-height: 100vh;
+  background-color: var(--admin-fond);
+  color: var(--admin-fond);
+  color-scheme: light;
+}
+
+@layer base {
+  .admin-ui h1 {
+    color: var(--admin-titre);
+  }
+
+  .admin-ui button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .admin-ui button:disabled {
+    cursor: not-allowed;
+  }
+
+  .admin-ui tbody tr:hover {
+    background-color: rgb(23 42 64 / 0.04);
+  }
+
+  .admin-ui :focus-visible {
+    outline: 2px solid var(--admin-titre);
+    outline-offset: 2px;
+  }
+
+  .admin-ui header :focus-visible {
+    outline-color: var(--admin-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-ui .animate-pulse {
+    animation: none;
+  }
+}
