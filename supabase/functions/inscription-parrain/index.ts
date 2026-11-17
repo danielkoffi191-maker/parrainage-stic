@@ -115,5 +115,65 @@ Deno.serve(async (req) => {
     return reponse(resultat, resultat === "email_existe" ? 409 : 400);
   }
 
+  // 3. Envoyer l'e-mail « inscription reçue » (best-effort : n'empêche pas l'inscription).
+  await envoyerEmailInscription(email, prenoms, nom, genre);
+
   return reponse("ok", 200);
 });
+
+// Envoi de l'e-mail de confirmation d'inscription (reprend la maquette « inscription reçue »).
+// Best-effort : toute erreur est seulement journalisée, le compte reste créé.
+async function envoyerEmailInscription(
+  email: string,
+  prenoms: string,
+  nom: string,
+  role: string,
+) {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  if (!apiKey) {
+    console.error("RESEND_API_KEY manquante — e-mail d'inscription non envoyé");
+    return;
+  }
+
+  const logo =
+    "https://sgoefbqqutwdgxrjmzmd.supabase.co/storage/v1/object/public/logos/logo-tic-nuit.png";
+
+  const html =
+    '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background-color:#eef1f5;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f5;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">' +
+    '<tr><td style="background-color:#172A40;padding:20px 28px;"><img src="' + logo + '" alt="STIC · Parrainage" width="150" style="display:block;height:auto;border:0;" /></td></tr>' +
+    '<tr><td style="padding:30px 28px;">' +
+    '<h1 style="margin:0 0 6px;font-size:20px;color:#16235c;">Inscription bien reçue</h1>' +
+    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Bonjour ' + prenoms + " " + nom + ',</p>' +
+    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Votre demande d\'inscription en tant que <strong>' + role + '</strong> a bien été enregistrée. Elle est actuellement <strong>en attente de validation</strong> par l\'administrateur de la plateforme.</p>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="background-color:#f9eeda;border-left:4px solid #F4C01F;border-radius:6px;padding:14px 16px;"><p style="margin:0;font-size:14px;line-height:1.5;color:#7a5a00;">Vous recevrez un e-mail de confirmation dès que votre compte sera activé. Vous pourrez alors vous connecter et accéder à vos filleuls.</p></td></tr></table>' +
+    '<p style="margin:0;font-size:14px;line-height:1.6;color:#6b7280;">Aucune action n\'est nécessaire de votre part pour le moment.</p>' +
+    "</td></tr>" +
+    '<tr><td style="padding:18px 28px;background-color:#f7f8fb;border-top:1px solid #eef0f3;"><p style="margin:0;font-size:12px;line-height:1.5;color:#9ca3af;">Plateforme de Parrainage TS STIC — 25 INP / 26 INP · INP-HB, Yamoussoukro.<br>Cet e-mail vous est envoyé automatiquement, merci de ne pas y répondre.</p></td></tr>' +
+    "</table></td></tr></table></body></html>";
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Plateforme de Parrainage TS STIC 25-26 INP <notifications@mail.parrainagets-stic.app>",
+        to: [email],
+        subject: "Votre inscription a bien été reçue",
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const corps = await res.text();
+      console.error("Resend HTTP " + res.status + ": " + corps.slice(0, 500));
+    }
+  } catch (e) {
+    console.error("Erreur réseau Resend (inscription):", e);
+  }
+}
