@@ -31,6 +31,14 @@ export default function PageConnexionParrain() {
             Connexion filleul
           </Link>
         </p>
+        <p className="mt-3 text-center text-sm">
+          <Link
+            href="/acces"
+            className="font-medium text-texte-doux underline decoration-bordure underline-offset-4 hover:text-titre dark:text-white/70 dark:hover:text-white"
+          >
+            ← Retour au choix de l&apos;espace
+          </Link>
+        </p>
       </div>
     </main>
   );

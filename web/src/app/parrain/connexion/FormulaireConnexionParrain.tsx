@@ -172,7 +172,7 @@ export default function FormulaireConnexionParrain() {
         </p>
         <div className="mt-2 text-right">
           <Link
-            href="/parrain/mot-de-passe-signature"
+            href="/parrain/mot-de-passe-oublie"
             className="text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
           >
             Mot de passe oublié ?

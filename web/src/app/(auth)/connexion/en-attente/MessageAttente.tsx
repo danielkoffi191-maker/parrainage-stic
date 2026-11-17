@@ -42,6 +42,12 @@ export default function MessageAttente() {
       >
         Retour à la connexion
       </Link>
+      <Link
+        href="/"
+        className="mt-4 inline-block text-sm font-medium text-texte-doux underline decoration-bordure underline-offset-4 hover:text-titre"
+      >
+        Retour à l&apos;accueil
+      </Link>
     </>
   );
 }
