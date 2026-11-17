@@ -87,7 +87,7 @@ export default function FormulaireReinitialisation() {
           vient de vous être envoyé. Pensez à vérifier vos courriers indésirables.
         </p>
         <Link
-          href="/parrain/connexions"
+          href="/parrain/connexion"
           className="mt-6 inline-block text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
           Retour à la connexion
@@ -154,7 +154,7 @@ export default function FormulaireReinitialisation() {
 
       <p className="text-center text-sm text-texte-doux">
         <Link
-          href="/parrain/connexions"
+          href="/parrain/connexion"
           className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
           Retour à la connexion

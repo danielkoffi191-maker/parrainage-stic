@@ -8,6 +8,7 @@
 // Utilise la charte partagée (couleurs nommées, mode jour/nuit).
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 
 type Erreurs = Record<string, string>;
 
@@ -135,6 +136,12 @@ export default function FormulaireCreationCompteParrain() {
           l&apos;administrateur avant que vous puissiez vous connecter. Vous
           serez prévenu par e-mail dès qu&apos;il sera activé.
         </p>
+        <Link
+          href="/parrain/connexion"
+          className="mt-6 inline-block text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
+        >
+          Retour à la connexion
+        </Link>
       </div>
     );
   }
@@ -199,6 +206,16 @@ export default function FormulaireCreationCompteParrain() {
         )}
         {chargement ? "Inscription…" : "M'inscrire"}
       </button>
+
+      <p className="text-center text-sm text-texte-doux">
+        Déjà un compte ?{" "}
+        <Link
+          href="/parrain/connexion"
+          className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
+        >
+          Se connecter
+        </Link>
+      </p>
     </form>
   );
 }

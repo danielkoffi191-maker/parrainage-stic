@@ -80,7 +80,7 @@ export default function FormulaireNouveauMdpSignature() {
 
       if (reponse.ok && code === "ok") {
         setSucces(true);
-        setTimeout(() => router.replace("/parrain/connexions"), 2500);
+        setTimeout(() => router.replace("/parrain/connexion"), 2500);
         return;
       }
       setErreur(messages[code ?? "erreur"] ?? "Une erreur est survenue.");
@@ -169,7 +169,7 @@ export default function FormulaireNouveauMdpSignature() {
 
       <p className="text-center text-sm text-texte-doux">
         <Link
-          href="/parrain/connexions"
+          href="/parrain/connexion"
           className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
           Retour à la connexion

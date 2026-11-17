@@ -57,7 +57,7 @@ export default function FormulaireNouveauMotDePasse() {
     }
 
     setSucces(true);
-    setTimeout(() => router.replace("/parrain/connexions"), 2500);
+    setTimeout(() => router.replace("/parrain/connexion"), 2500);
   }
 
   if (succes) {
@@ -141,7 +141,7 @@ export default function FormulaireNouveauMotDePasse() {
 
       <p className="text-center text-sm text-texte-doux">
         <Link
-          href="/parrain/connexions"
+          href="/parrain/connexion"
           className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
           Retour à la connexion
