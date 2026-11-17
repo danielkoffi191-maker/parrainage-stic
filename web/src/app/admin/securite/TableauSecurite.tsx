@@ -69,8 +69,8 @@ export default function TableauSecurite({
     <>
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {cartes.map((c) => (
-          <div key={c.titre} className="rounded-lg border border-black/10 p-4">
-            <p className="text-sm text-zinc-500">{c.titre}</p>
+          <div key={c.titre} className="carte-stat">
+            <p className="text-sm">{c.titre}</p>
             <p className="mt-1 text-2xl font-semibold">{c.valeur}</p>
           </div>
         ))}
@@ -107,7 +107,7 @@ export default function TableauSecurite({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-black/10 text-zinc-500">
+              <tr className="border-b border-black/10">
                 <th className="py-2 pr-4">Filleul</th>
                 <th className="py-2 pr-4">Parrain</th>
                 <th className="py-2 pr-4">Échecs</th>
@@ -132,11 +132,9 @@ export default function TableauSecurite({
                   </td>
                   <td className="py-2 pr-4">
                     {p.bloque_definitivement ? (
-                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">
-                        Définitif
-                      </span>
+                      <span className="badge badge-danger">Définitif</span>
                     ) : (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                      <span className="badge badge-attente">
                         Jusqu&apos;au{" "}
                         {p.bloque_jusqua ? formaterDate(p.bloque_jusqua) : "—"}{" "}
                         (UTC)
@@ -149,14 +147,14 @@ export default function TableauSecurite({
                         <button
                           type="button"
                           onClick={() => debloquer(p)}
-                          className="rounded-full bg-green-600 px-3 py-1 text-xs text-white hover:bg-green-700"
+                          className="btn btn-petit btn-primaire"
                         >
                           Confirmer
                         </button>
                         <button
                           type="button"
                           onClick={() => setAConfirmer(null)}
-                          className="rounded-full border border-black/10 px-3 py-1 text-xs hover:bg-black/5"
+                          className="btn btn-petit btn-secondaire"
                         >
                           Annuler
                         </button>
@@ -166,7 +164,7 @@ export default function TableauSecurite({
                         type="button"
                         onClick={() => setAConfirmer(p.id)}
                         aria-label={`Débloquer le parrainage de ${p.filleul.prenom} ${p.filleul.nom}`}
-                        className="rounded-full border border-black/10 px-3 py-1 text-xs hover:bg-black/5"
+                        className="btn btn-petit btn-secondaire"
                       >
                         Débloquer
                       </button>
