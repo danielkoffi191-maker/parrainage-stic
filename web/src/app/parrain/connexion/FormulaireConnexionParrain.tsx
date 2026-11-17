@@ -193,6 +193,16 @@ export default function FormulaireConnexionParrain() {
         )}
         {chargement ? "Connexion…" : "Se connecter"}
       </button>
+
+      <p className="text-center text-sm text-texte-doux">
+        Pas encore de compte ?{" "}
+        <Link
+          href="/parrain/creer-compte"
+          className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
+        >
+          Créer un compte
+        </Link>
+      </p>
     </form>
   );
 }
