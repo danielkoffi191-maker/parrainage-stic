@@ -3,7 +3,11 @@ export type Statut = "en_attente" | "signe" | "revoque";
 
 export type Parrainage = {
   id: string;
+<<<<<<< HEAD
   filleul: { prenom: string; nom: string };
+=======
+  filleul: { prenom: string; nom: string; promotion: Promotion | null };
+>>>>>>> feature/frontend-admin
   parrain: { prenom: string; nom: string };
   statut: Statut;
   date_creation: string;
@@ -39,5 +43,41 @@ export type ParrainAdmin = {
   genre: Genre;
   telephone: string | null;
   chambre: string | null;
+<<<<<<< HEAD
+=======
+  valide?: boolean;
+  parrainages: { statut: Statut }[];
+};
+
+export type Promotion = "25 INP" | "26 INP";
+
+export type FilleulInscrit = {
+  id: string;
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  promotion: Promotion | null;
+  date_creation: string;
+};
+
+export type ParrainageVerrouille = {
+  id: string;
+  filleul: { prenom: string; nom: string };
+  parrain: { prenom: string; nom: string };
+  echecs_consecutifs: number;
+  echecs_cumules: number;
+  bloque_jusqua: string | null;
+  bloque_definitivement: boolean;
+};
+
+export type FilleulAdmin = {
+  id: string;
+  prenom: string;
+  nom: string;
+  promotion: Promotion | null;
+  email: string;
+  telephone: string | null;
+>>>>>>> feature/frontend-admin
   parrainages: { statut: Statut }[];
 };
