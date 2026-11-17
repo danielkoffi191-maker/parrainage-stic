@@ -19,6 +19,32 @@
   color-scheme: light;
 }
 
+/* Cartes de statistiques : discrètes, le jaune reste réservé aux actions. */
+.admin-ui .carte-stat {
+  border-radius: 0.75rem;
+  background-color: #f3f6fa;
+  padding: 1rem 1.25rem;
+}
+
+.admin-ui .carte-stat > p:first-child {
+  color: #4a5a6e;
+}
+
+.admin-ui .carte-stat > p:last-child {
+  color: var(--admin-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tableaux : chiffres alignés et en-têtes plus lisibles. */
+.admin-ui table {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-ui thead th {
+  color: #4a5a6e;
+  font-weight: 600;
+}
+
 @layer base {
   .admin-ui h1 {
     color: var(--admin-titre);

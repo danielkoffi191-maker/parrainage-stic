@@ -50,7 +50,7 @@ export default function BoutonExportCsv({
     <button
       type="button"
       onClick={exporter}
-      className="rounded-full border border-black/10 px-4 py-1.5 text-sm hover:bg-black/5"
+      className="rounded-full bg-[var(--admin-accent)] px-4 py-1.5 text-sm font-medium text-[var(--admin-fond)] transition-colors hover:bg-[var(--admin-accent-survol)]"
     >
       Exporter en CSV
     </button>

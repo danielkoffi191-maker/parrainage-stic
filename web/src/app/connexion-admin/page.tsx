@@ -38,66 +38,77 @@ export default function ConnexionAdmin() {
     router.refresh();
   }
 
+  const champ =
+    "mt-1 w-full rounded-lg border border-[#172a40]/25 px-3 py-2 text-sm text-[#172a40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16235c]";
+
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center p-6">
-      <h1 className="text-2xl font-semibold">Connexion administrateur</h1>
-      <p className="mt-1 text-sm text-zinc-500">
-        Espace réservé au coordinateur du parrainage.
-      </p>
+    <main className="flex min-h-screen items-center justify-center bg-[#172a40] p-6">
+      <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-lg">
+        <h1 className="text-2xl font-semibold text-[#16235c]">Connexion</h1>
+        <p className="mt-1 text-sm text-zinc-600">
+          Espace réservé au coordinateur du parrainage.
+        </p>
 
-      <form onSubmit={seConnecter} className="mt-6 space-y-4">
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">
-            Adresse e-mail
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="motdepasse" className="block text-sm font-medium">
-            Mot de passe
-          </label>
-          <input
-            id="motdepasse"
-            type="password"
-            required
-            autoComplete="current-password"
-            value={motDePasse}
-            onChange={(e) => setMotDePasse(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm"
-          />
-        </div>
-
-        {erreur && (
-          <div
-            role="alert"
-            className="rounded bg-red-50 px-3 py-2 text-sm text-red-700"
-          >
-            <p>{erreur}</p>
-            {detail && (
-              <p className="mt-1 font-mono text-xs text-red-600">
-                Détail (développement) : {detail}
-              </p>
-            )}
+        <form onSubmit={seConnecter} className="mt-6 space-y-4">
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-[#172a40]"
+            >
+              Adresse e-mail
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={champ}
+            />
           </div>
-        )}
 
-        <button
-          type="submit"
-          disabled={enCours}
-          className="w-full rounded-full bg-foreground px-4 py-2 text-sm text-background disabled:opacity-60"
-        >
-          {enCours ? "Connexion…" : "Se connecter"}
-        </button>
-      </form>
+          <div>
+            <label
+              htmlFor="motdepasse"
+              className="block text-sm font-medium text-[#172a40]"
+            >
+              Mot de passe
+            </label>
+            <input
+              id="motdepasse"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={motDePasse}
+              onChange={(e) => setMotDePasse(e.target.value)}
+              className={champ}
+            />
+          </div>
+
+          {erreur && (
+            <div
+              role="alert"
+              className="rounded bg-red-50 px-3 py-2 text-sm text-red-700"
+            >
+              <p>{erreur}</p>
+              {detail && (
+                <p className="mt-1 font-mono text-xs text-red-600">
+                  Détail (développement) : {detail}
+                </p>
+              )}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={enCours}
+            className="w-full rounded-full bg-[#f4c01f] px-4 py-2 text-sm font-medium text-[#172a40] transition-colors hover:bg-[#e0ad0f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16235c] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {enCours ? "Connexion…" : "Se connecter"}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }
