@@ -60,6 +60,7 @@ export default {
 
     const payload = body as Record<string, unknown>;
     const parrainageId = payload.parrainage_id;
+    const mdpSignature = payload.mdp_signature;
 
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,11 +75,24 @@ export default {
       );
     }
 
+    // Mot de passe de signature obligatoire (même limite que notifier-signature).
+    if (
+      typeof mdpSignature !== "string" ||
+      mdpSignature.length === 0 ||
+      mdpSignature.length > 256
+    ) {
+      return Response.json(
+        { message: "Mot de passe de signature requis." },
+        { status: 400 }
+      );
+    }
+
     // 5. Appeler la fonction SQL.
     // L'identité vient du JWT vérifié, jamais du corps JSON.
     const { data, error } = await ctx.supabaseAdmin.rpc("revoquer", {
       p_parrainage_id: parrainageId,
       p_user_id: parrainId,
+      p_mdp_signature: mdpSignature,
       p_adresse_ip: null
     });
 
@@ -99,14 +113,20 @@ export default {
     // 6. Traduire les résultats SQL.
     const messages: Record<string, string> = {
       ok: "Signature révoquée.",
+      mdp_invalide: "Mot de passe de signature incorrect.",
+      bloque: "Trop de tentatives : la révocation est temporairement ou définitivement bloquée.",
       acces_refuse: "Vous n'êtes pas autorisé à effectuer cette opération.",
-      statut_invalide: "Ce parrainage ne peut pas être révoqué actuellement."
+      statut_invalide: "Ce parrainage ne peut pas être révoqué actuellement.",
+      erreur_configuration: "Aucun mot de passe de signature n'est configuré pour ce compte."
     };
 
     const statusCodes: Record<string, number> = {
       ok: 200,
+      mdp_invalide: 400,
+      bloque: 423,
       acces_refuse: 403,
-      statut_invalide: 409
+      statut_invalide: 409,
+      erreur_configuration: 500
     };
 
     return Response.json(

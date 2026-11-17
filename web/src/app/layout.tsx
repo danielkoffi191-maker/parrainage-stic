@@ -1,10 +1,10 @@
+// web/src/app/layout.tsx : sans le bouton de thème global (le bouton est dans page.tsx)
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import BoutonTheme from "@/components/BoutonTheme";
 
 // Applique le thème avant l'affichage pour éviter un flash blanc en mode nuit :
-// choix enregistré avec le bouton, sinon réglage de l'appareil.
+// choix enregistré, sinon réglage de l'appareil.
 const scriptTheme = `(function(){try{var t=localStorage.getItem("theme");var d=t?t==="sombre":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 const geistSans = Geist({
@@ -33,7 +33,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
       <body className="relative min-h-full flex flex-col">
-        <BoutonTheme />
         {children}
       </body>
     </html>
