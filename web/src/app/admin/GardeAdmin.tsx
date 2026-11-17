@@ -53,11 +53,16 @@ export default async function GardeAdmin({
   return (
     <>
       <header className="border-b border-white/10">
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-4 px-4">
-          <div className="min-w-0 flex-1">
+        {/* Téléphone : le nom et la déconnexion sur la première ligne,
+            le menu sur la seconde. Ordinateur : tout sur une seule ligne. */}
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 sm:flex-nowrap">
+          <span className="shrink-0 font-semibold text-white">Back-office</span>
+          <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
             <NavigationAdmin />
           </div>
-          <BoutonDeconnexion surFondSombre />
+          <div className="ml-auto shrink-0">
+            <BoutonDeconnexion surFondSombre />
+          </div>
         </div>
       </header>
 

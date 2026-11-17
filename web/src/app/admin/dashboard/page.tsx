@@ -45,7 +45,7 @@ async function ContenuDashboard() {
 
       <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
         {cartes.map((c) => (
-          <div key={c.titre} className="rounded-lg border border-black/10 p-4">
+          <div key={c.titre} className="carte-stat">
             <p className="text-sm text-zinc-500">{c.titre}</p>
             <p className="mt-1 text-2xl font-semibold">{c.valeur}</p>
           </div>

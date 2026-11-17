@@ -39,7 +39,7 @@ export default function ConnexionAdmin() {
   }
 
   const champ =
-    "mt-1 w-full rounded-lg border border-[#172a40]/25 px-3 py-2 text-sm text-[#172a40] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16235c]";
+    "mt-1 w-full rounded-lg border border-[#172a40]/25 px-3 py-2 text-base text-[#172a40] sm:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16235c]";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#172a40] p-6">

@@ -14,6 +14,7 @@
   --background: #ffffff;
 
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--admin-fond);
   color: var(--admin-fond);
   color-scheme: light;
@@ -58,8 +59,11 @@
     cursor: not-allowed;
   }
 
-  .admin-ui tbody tr:hover {
-    background-color: rgb(23 42 64 / 0.04);
+  /* Le survol n'existe pas au doigt : on ne le règle que pour une souris. */
+  @media (hover: hover) {
+    .admin-ui tbody tr:hover {
+      background-color: rgb(23 42 64 / 0.04);
+    }
   }
 
   .admin-ui :focus-visible {
@@ -170,6 +174,34 @@
   .admin-ui .badge-neutre {
     background-color: #eef1f5;
     color: #3b4a5c;
+  }
+}
+
+/* Petits écrans (téléphones). */
+@media (max-width: 40rem) {
+  /* Marges plus étroites pour gagner de la largeur. */
+  .admin-ui main {
+    padding: 1rem;
+  }
+
+  /* Les tableaux gardent une largeur lisible et défilent dans leur cadre,
+     au lieu d'écraser leurs colonnes. */
+  .admin-ui table {
+    min-width: 40rem;
+  }
+
+  /* Éléments tactiles : au moins 40 px de haut. */
+  .admin-ui header nav a,
+  .admin-ui header button,
+  .admin-ui button[aria-pressed] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
+  /* Sur iPhone, un champ de moins de 16 px fait zoomer la page. */
+  .admin-ui input[type="search"] {
+    font-size: 1rem;
   }
 }
 

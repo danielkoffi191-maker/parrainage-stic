@@ -19,7 +19,7 @@ function Cartes({
   return (
     <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
       {elements.map((c) => (
-        <div key={c.titre} className="rounded-lg border border-black/10 p-4">
+        <div key={c.titre} className="carte-stat">
           <p className="text-sm text-zinc-500">{c.titre}</p>
           <p className="mt-1 text-2xl font-semibold">{c.valeur}</p>
         </div>

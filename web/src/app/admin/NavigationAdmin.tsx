@@ -17,11 +17,8 @@ export default function NavigationAdmin() {
   return (
     <nav
       aria-label="Navigation du back-office"
-      className="flex w-full items-center gap-2 overflow-x-auto py-3"
+      className="flex w-full items-center gap-2 overflow-x-auto py-1"
     >
-      <span className="mr-4 shrink-0 font-semibold text-white">
-        Back-office
-      </span>
       {liens.map((lien) => {
         const actif =
           pathname === lien.href || pathname.startsWith(lien.href + "/");
