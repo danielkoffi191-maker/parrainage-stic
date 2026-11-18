@@ -104,7 +104,7 @@ export default function TableauSecurite({
           ))}
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 max-h-[28rem] overflow-auto overscroll-contain rounded-lg">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-black/10">

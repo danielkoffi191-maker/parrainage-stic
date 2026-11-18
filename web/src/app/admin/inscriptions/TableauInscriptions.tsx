@@ -105,7 +105,7 @@ export default function TableauInscriptions({
         ))}
       </section>
 
-      <section className="mt-8 overflow-x-auto">
+      <section className="mt-8 max-h-[28rem] overflow-auto overscroll-contain rounded-lg">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-black/10">

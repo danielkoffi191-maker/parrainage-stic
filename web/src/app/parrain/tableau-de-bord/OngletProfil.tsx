@@ -10,6 +10,8 @@ export type ProfilComplet = {
   prenom: string;
   email: string;
   genre: string | null;
+  /** Pseudonyme du parrain (colonne nom_parrain, migration 023). */
+  nom_parrain: string | null;
   telephone: string | null;
   chambre: string | null;
 };
@@ -153,6 +155,7 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
           <ChampLecture libelle="Prénom" valeur={profil.prenom} />
           <ChampLecture libelle="E-mail" valeur={profil.email} />
           <ChampLecture libelle="Rôle" valeur={motsGenre(profil.genre).Role} />
+          <ChampLecture libelle="Pseudonyme" valeur={profil.nom_parrain || "Non renseigné"} />
         </dl>
         <p className="mt-4 text-xs text-texte-doux">
           Pour corriger ces informations, contactez l&apos;administrateur.

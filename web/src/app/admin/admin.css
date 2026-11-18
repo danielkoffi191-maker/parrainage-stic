@@ -44,6 +44,11 @@
 .admin-ui thead th {
   color: #4a5a6e;
   font-weight: 600;
+  /* Les tableaux défilent dans un bloc de hauteur fixe : l'en-tête reste visible. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--background);
 }
 
 @layer base {

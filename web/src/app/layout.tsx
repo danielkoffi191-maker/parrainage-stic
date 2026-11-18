@@ -1,7 +1,9 @@
 // web/src/app/layout.tsx : mise en page commune à tout le site
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import BoutonThemeFlottant from "@/components/BoutonThemeFlottant";
 
 // Applique le thème avant l'affichage pour éviter un flash blanc en mode nuit :
 // choix enregistré, sinon réglage de l'appareil.
@@ -38,6 +40,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: scriptTheme }} />
       </head>
       <body className="relative min-h-full flex flex-col">
+        {/* Bouton jour / nuit des pages sans en-tête (voir BoutonThemeFlottant) */}
+        <Suspense fallback={null}>
+          <BoutonThemeFlottant />
+        </Suspense>
         {children}
       </body>
     </html>

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Logo from "@/components/Logo";
-import BoutonTheme from "@/components/BoutonTheme";
+import EnTeteEspace from "@/components/EnTeteEspace";
+import CercleStatistiques from "@/components/CercleStatistiques";
 import { createClient } from "@/lib/supabase/clients";
 import FenetreRevocation from "./FenetreRevocation";
 import OngletProfil, { type ProfilComplet } from "./OngletProfil";
@@ -95,7 +95,7 @@ export default function TableauDeBordParrain() {
 
       const { data: p } = await supabase
         .from("profiles")
-        .select("nom, prenom, email, genre, telephone, chambre, role, valide")
+        .select("nom, prenom, email, genre, telephone, chambre, role, valide, nom_parrain")
         .eq("id", auth.user.id)
         .single();
 
@@ -109,6 +109,7 @@ export default function TableauDeBordParrain() {
         prenom: p.prenom,
         email: p.email,
         genre: p.genre,
+        nom_parrain: p.nom_parrain,
         telephone: p.telephone,
         chambre: p.chambre,
       });
@@ -199,13 +200,6 @@ export default function TableauDeBordParrain() {
     );
   }, [chargement]);
 
-  async function seDeconnecter() {
-    await createClient().auth.signOut();
-    // Rechargement complet : efface toutes les données gardées en mémoire par le site
-    // (formulaire de connexion, liste des filleuls…).
-    window.location.replace(PAGE_CONNEXION);
-  }
-
   const compte = (s: Statut) =>
     parrainages.filter((p) => p.statut === s).length;
   const termes = normaliser(recherche).split(/\s+/).filter(Boolean);
@@ -241,23 +235,11 @@ export default function TableauDeBordParrain() {
   return (
     <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
       <div className="mx-auto w-full max-w-4xl">
-        <header className="flex items-center justify-between gap-3">
-          <Logo largeur={110} priority />
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={seDeconnecter}
-              className="h-10 rounded-full border border-bordure bg-white px-4 text-sm font-medium text-titre shadow-sm transition-colors hover:border-accent dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
-            >
-              Déconnexion
-            </button>
-            <BoutonTheme integre />
-          </div>
-        </header>
+        <EnTeteEspace pageConnexion={PAGE_CONNEXION} accueil="/parrain/tableau-de-bord" />
 
         <div className="mt-8">
           <h1 className="text-2xl font-bold text-titre sm:text-3xl dark:text-white">
-            Bonjour {profil?.prenom}
+            Bonjour {motsGenre(profil?.genre).role} {profil?.nom_parrain || profil?.prenom}
           </h1>
           <p className="mt-1 text-sm text-texte-doux dark:text-white/70">
             Espace {motsGenre(profil?.genre).role} :
@@ -389,6 +371,19 @@ export default function TableauDeBordParrain() {
               ))}
             </section>
 
+            {/* Cercle de statistiques + mini graphe */}
+            <div className="mt-6">
+              <CercleStatistiques
+                titre="Répartition de mes filleuls"
+                unite="filleuls"
+                repartition={{
+                  signe: compte("signe"),
+                  en_attente: compte("en_attente"),
+                  revoque: compte("revoque"),
+                }}
+              />
+            </div>
+
             {/* Liste des filleuls */}
             <section className="mt-6 rounded-2xl border border-bordure bg-carte p-4 shadow-sm sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -477,7 +472,10 @@ export default function TableauDeBordParrain() {
                       : "Aucun parrainage avec ce statut."}
                 </p>
               ) : (
-                <ul className="mt-4 divide-y divide-bordure">
+                <ul
+                  className="mt-4 max-h-[26rem] divide-y divide-bordure overflow-y-auto overscroll-contain pr-1"
+                  aria-label="Liste des filleuls"
+                >
                   {visibles.map((p) => (
                     <li
                       key={p.id}
