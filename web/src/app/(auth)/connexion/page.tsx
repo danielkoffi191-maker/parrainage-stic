@@ -16,7 +16,7 @@ export default function PageConnexionFilleul() {
         </div>
 
         <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold text-titre sm:text-3xl">Connexion</h1>
+          <h1 className="text-2xl font-bold text-titre sm:text-3xl"> Connexion </h1>
           <p className="mt-1 text-sm text-texte-doux">Espace filleul</p>
 
           <FormulaireConnexion />
@@ -34,7 +34,7 @@ export default function PageConnexionFilleul() {
         <p className="mt-2 text-center text-sm text-texte-doux dark:text-white/70">
           Vous êtes parrain ?{" "}
           <Link
-            href="/parrain/connexions"
+            href="/parrain/connexion"
             className="font-semibold text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol dark:text-accent"
           >
             Connexion parrain

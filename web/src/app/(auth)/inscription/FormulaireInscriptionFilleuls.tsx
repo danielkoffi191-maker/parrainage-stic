@@ -9,8 +9,6 @@ type Valeurs = {
   prenom: string;
   email: string;
   telephone: string;
-  chambre: string;
-  promotion: string;
   motDePasse: string;
   confirmation: string;
 };
@@ -20,8 +18,6 @@ const initial: Valeurs = {
   prenom: "",
   email: "",
   telephone: "",
-  chambre: "",
-  promotion: "",
   motDePasse: "",
   confirmation: "",
 };
@@ -34,8 +30,6 @@ function valider(v: Valeurs): Erreurs {
   if (!v.prenom.trim()) e.prenom = "Entrez votre prénom.";
   if (!/^\S+@\S+\.\S+$/.test(v.email)) e.email = "Adresse e-mail invalide.";
   if (!/^[0-9+\s]{8,15}$/.test(v.telephone)) e.telephone = "Numéro invalide.";
-  if (!v.chambre.trim()) e.chambre = "Entrez votre chambre.";
-  if (!v.promotion) e.promotion = "Choisissez votre promotion.";
   if (v.motDePasse.length < 8) e.motDePasse = "Au moins 8 caractères.";
   if (v.confirmation !== v.motDePasse) {
     e.confirmation = "Les mots de passe ne correspondent pas.";
@@ -108,8 +102,6 @@ export default function FormulaireInscription() {
         prenom: valeurs.prenom.trim(),
         email,
         telephone: valeurs.telephone.trim(),
-        chambre: valeurs.chambre.trim(),
-        promotion: valeurs.promotion,
         role: "filleul",
       });
       if (erreurProfil) {
@@ -168,29 +160,6 @@ export default function FormulaireInscription() {
         {champ("Prénom", "prenom", "text", "given-name")}
       </div>
       {champ("Adresse e-mail", "email", "email", "email")}
-      {champ("Téléphone", "telephone", "tel", "tel")}
-      {champ("Chambre", "chambre")}
-
-      <div>
-        <label htmlFor="promotion" className="text-sm font-medium text-texte">
-          Promotion
-        </label>
-        <select
-          id="promotion"
-          name="promotion"
-          value={valeurs.promotion}
-          onChange={changer}
-          disabled={chargement}
-          className={`${classeChamp} ${erreurs.promotion ? "border-erreur" : ""}`}
-        >
-          <option value="">Choisir…</option>
-          <option value="25 INP">25 INP</option>
-          <option value="26 INP">26 INP</option>
-        </select>
-        {erreurs.promotion && (
-          <p className="mt-1 text-sm text-erreur">{erreurs.promotion}</p>
-        )}
-      </div>
 
       {champ("Mot de passe", "motDePasse", afficherMdp ? "text" : "password", "new-password")}
       {champ(
