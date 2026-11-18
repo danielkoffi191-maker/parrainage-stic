@@ -37,7 +37,8 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
   }, [parrains, q, tri]);
 
   function titre(p: Parrain) {
-    const estMarraine = p.genre?.toLowerCase() === "femme";
+    // La base enregistre « parrain » ou « marraine » (colonne profiles.genre).
+    const estMarraine = p.genre === "marraine";
     return `${estMarraine ? "Marraine" : "Parrain"} ${p.prenom} ${p.nom}`;
   }
 
