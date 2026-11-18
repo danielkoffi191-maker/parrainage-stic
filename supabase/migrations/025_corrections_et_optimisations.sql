@@ -24,7 +24,9 @@
 
 ------------------------------------------------------------------------------
 -- 1. parrains_public : uniquement les parrains / marraines validés
---    (mêmes colonnes, dans le même ordre que la migration 022)
+--    Mêmes colonnes, dans le même ordre que la migration 022 (version de
+--    Koffi : sans nom ni prénom, avec le pseudonyme nom_parrain), pour que
+--    CREATE OR REPLACE VIEW soit accepté.
 ------------------------------------------------------------------------------
 CREATE OR REPLACE VIEW public.parrains_public
 WITH (
@@ -34,13 +36,12 @@ WITH (
 AS
 SELECT
     p.id,
-    p.nom,
-    p.prenom,
     p.genre,
     p.telephone,
     p.chambre,
     p.valide,
-    p.promotion
+    p.promotion,
+    p.nom_parrain
 FROM public.profiles AS p
 WHERE
     p.role = 'parrain'
@@ -178,6 +179,7 @@ GRANT EXECUTE ON FUNCTION public.inscrire_parrain(
 ------------------------------------------------------------------------------
 DROP POLICY IF EXISTS "profiles_select_own" ON public.profiles;
 DROP POLICY IF EXISTS "profiles_select_admin" ON public.profiles;
+DROP POLICY IF EXISTS "profiles_select" ON public.profiles;
 CREATE POLICY "profiles_select"
 ON public.profiles
 FOR SELECT
@@ -189,6 +191,7 @@ USING (
 
 DROP POLICY IF EXISTS "parrainages_select_own" ON public.parrainages;
 DROP POLICY IF EXISTS "parrainages_select_admin" ON public.parrainages;
+DROP POLICY IF EXISTS "parrainages_select" ON public.parrainages;
 CREATE POLICY "parrainages_select"
 ON public.parrainages
 FOR SELECT
