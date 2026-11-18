@@ -6,6 +6,8 @@
 --   parrain@test.com  -> parrain validé,  mot de passe de SIGNATURE : signature1234
 --   marraine@test.com -> marraine validée, mot de passe de SIGNATURE : signature1234
 --   admin@test.com    -> administrateur validé
+--   + 6 parrains / marraines validés (kouame, adjoua, ibrahim, grace, didier, christelle @test.com),
+--     avec pseudonyme, téléphone et chambre (voir le deuxième bloc en bas du fichier)
 --   Filleuls validés (en attente avec chaque parrain / marraine, sauf) :
 --     aya@test.com    -> SIGNÉ avec Hassan
 --     marie@test.com  -> RÉVOQUÉ avec Hassan il y a 3 jours (nouvelle signature impossible avant 1 semaine)
@@ -66,6 +68,10 @@ BEGIN
     (v_f6,      'BAMBA',     'Awa',    'awa@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f7,      'N''DRI',    'Koffi',  'nouveau@test.com', NULL, NULL,  'filleul', '26 INP', NULL,      FALSE);
 
+  -- Pseudonymes des parrains (colonne nom_parrain, migration 023)
+  UPDATE public.profiles SET nom_parrain = 'Cheik' WHERE id = v_parrain;
+  UPDATE public.profiles SET nom_parrain = 'Mimi'  WHERE id = v_marraine;
+
   -- Mot de passe de signature du parrain (haché comme en production)
   INSERT INTO public.secrets_parrains (parrain_id, mdp_signature_hache)
   VALUES (v_parrain,  extensions.crypt('signature1234', extensions.gen_salt('bf'))),
@@ -82,4 +88,40 @@ BEGIN
     SET statut = EXCLUDED.statut,
         date_signature = EXCLUDED.date_signature,
         date_revocation = EXCLUDED.date_revocation;
+END $$;
+
+-- Parrains et marraines supplémentaires (tous validés, mot de passe de connexion
+-- test1234, mot de passe de SIGNATURE signature1234). Le déclencheur de la
+-- migration 024 crée leurs parrainages « en attente » avec chaque filleul validé.
+DO $$
+DECLARE
+  p RECORD;
+BEGIN
+  FOR p IN SELECT * FROM (VALUES
+      ('10000000-0000-4000-8000-000000000010'::uuid, 'kouame@test.com',   'KOUAME',   'Serge',     'parrain',  'Le Sage',   '07 11 22 33 01', 'C07'),
+      ('10000000-0000-4000-8000-000000000011'::uuid, 'adjoua@test.com',   'YAO',      'Adjoua',    'marraine', 'Perle',     '07 11 22 33 02', 'A12'),
+      ('10000000-0000-4000-8000-000000000012'::uuid, 'ibrahim@test.com',  'OUATTARA', 'Ibrahim',   'parrain',  'Capitaine', '07 11 22 33 03', 'D03'),
+      ('10000000-0000-4000-8000-000000000013'::uuid, 'grace@test.com',    'KONE',     'Grâce',     'marraine', 'Lumière',   '07 11 22 33 04', 'A20'),
+      ('10000000-0000-4000-8000-000000000014'::uuid, 'didier@test.com',   'ASSI',     'Didier',    'parrain',  'Pilote',    '07 11 22 33 05', 'B08'),
+      ('10000000-0000-4000-8000-000000000015'::uuid, 'christelle@test.com','GBANE',   'Christelle','marraine', 'Douce',     '07 11 22 33 06', 'A03')
+    ) AS t(id, email, nom, prenom, genre, pseudo, tel, chambre)
+  LOOP
+    IF EXISTS (SELECT 1 FROM auth.users WHERE id = p.id) THEN
+      CONTINUE;
+    END IF;
+    INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password,
+      email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, email_change, email_change_token_new, recovery_token)
+    VALUES ('00000000-0000-0000-0000-000000000000', p.id, 'authenticated', 'authenticated',
+      p.email, extensions.crypt('test1234', extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '');
+    INSERT INTO auth.identities (provider_id, user_id, identity_data, provider,
+      last_sign_in_at, created_at, updated_at)
+    VALUES (p.id::text, p.id, jsonb_build_object('sub', p.id::text, 'email', p.email),
+      'email', now(), now(), now());
+    INSERT INTO public.profiles (id, nom, prenom, email, telephone, chambre, role, promotion, genre, valide, nom_parrain)
+    VALUES (p.id, p.nom, p.prenom, p.email, p.tel, p.chambre, 'parrain', '25 INP', p.genre, TRUE, p.pseudo);
+    INSERT INTO public.secrets_parrains (parrain_id, mdp_signature_hache)
+    VALUES (p.id, extensions.crypt('signature1234', extensions.gen_salt('bf')));
+  END LOOP;
 END $$;

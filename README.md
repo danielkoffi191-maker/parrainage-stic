@@ -325,7 +325,7 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 
 Déclencheurs (migration 024) : `inscription_filleul` crée le profil filleul non validé à l'inscription ; `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé.
 
-La vue `parrains_public` ne montre que les parrains **validés** et est en **lecture seule** (migrations 022 et 025) : toute nouvelle version doit garder ce filtre et refaire `REVOKE ALL` puis `GRANT SELECT`. Les politiques RLS appellent `(SELECT public.current_user_role())` une seule fois par requête (migration 025).
+La vue `parrains_public` ne montre que les parrains **validés**, sans nom ni prénom mais avec leur pseudonyme `nom_parrain`, et est en **lecture seule** (migrations 022 et 025) : toute nouvelle version doit garder ce filtre et refaire `REVOKE ALL` puis `GRANT SELECT`. Les politiques RLS appellent `(SELECT public.current_user_role())` une seule fois par requête (migration 025).
 | `reclamer_notifications()` | Récupérer les notifications à traiter. |
 
 Vue utilisée par l'espace parrain :
