@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,22 +26,42 @@ function Stat({ label, valeur }: { label: string; valeur: number }) {
 }
 
 async function Contenu() {
+  // Contenu propre à chaque requête (session du filleul) : pas de pré-rendu.
+  await connection();
   const supabase = await createClient();
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (!user) {
+    redirect("/connexion");
+  }
   const { data: profil } = await supabase
     .from("profiles")
     .select("prenom")
-    .eq("id", user?.id ?? "")
+    .eq("id", user.id)
     .single();
 
-  // ⚠️ "parrainages" : à remplacer par le vrai nom de la table (voir Personne 1)
-  const { data } = await supabase
+  // La table n'a pas de colonne « date_statut » : on prend la date qui
+  // correspond au statut (création, signature ou révocation).
+  // La politique RLS « parrainages_select_own » limite la lecture aux
+  // parrainages du filleul connecté.
+  const { data, error } = await supabase
     .from("parrainages")
-    .select("statut, date_statut");
-  const parrainages: Parrainage[] = data ?? [];
+    .select("statut, date_creation, date_signature, date_revocation")
+    .eq("filleul_id", user.id);
+  if (error) {
+    console.error("Lecture des parrainages impossible :", error.message);
+  }
+  const parrainages: Parrainage[] = (data ?? []).map((p) => ({
+    statut: p.statut,
+    date_statut:
+      (p.statut === "signe"
+        ? p.date_signature
+        : p.statut === "revoque"
+          ? p.date_revocation
+          : p.date_creation) ?? p.date_creation,
+  }));
 
   const compte = (s: string) => parrainages.filter((p) => p.statut === s).length;
 

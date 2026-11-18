@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/server";
 import { BoutonSigner } from "./BoutonSigner";
@@ -15,13 +16,16 @@ function Ligne({ label, valeur }: { label: string; valeur: string | null }) {
 
 async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  // Contenu propre à chaque requête (session du filleul) : pas de pré-rendu.
+  await connection();
   const supabase = await createClient();
-  // ⚠️ Table des parrains à confirmer avec Personne 1
+  // Vue sécurisée parrains_public (voir la liste des parrains).
+  // L'e-mail du parrain n'y figure pas : il n'est pas public.
   const { data: parrain } = await supabase
-    .from("profiles")
-    .select("*")
+    .from("parrains_public")
+    .select("id, nom, prenom, telephone, chambre, promotion")
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
   if (!parrain) {
     return (
@@ -40,7 +44,6 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
 
       <dl className="mt-6">
         <Ligne label="Téléphone" valeur={parrain.telephone} />
-        <Ligne label="E-mail" valeur={parrain.email} />
         <Ligne label="Chambre" valeur={parrain.chambre} />
         <Ligne label="Promotion" valeur={parrain.promotion} />
         {/* Statut du parrainage : à ajouter quand la table parrainages est connue */}
