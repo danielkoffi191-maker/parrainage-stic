@@ -112,6 +112,8 @@ export function BoutonSigner({ parrainId }: { parrainId: string }) {
       }
 
       fermer();
+      // Retour au tableau de bord : il affiche la notification « … vous a signé ».
+      router.replace(`/filleul/tableau-de-bord?signe=${encodeURIComponent(parrainId)}`);
       router.refresh();
     } catch {
       setErreur("Impossible de joindre le serveur. Vérifiez votre connexion internet.");

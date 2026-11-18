@@ -150,7 +150,7 @@ export default function FormulaireConnexion() {
       <div className="-mt-3 text-right">
 
         <Link
-          href="/mot-de-passe-oublie-filleul"
+          href="/mot-de-passe-filleul"
           className="text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
           Mot de passe oublié ?

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import Logo from "@/components/Logo";
+import { nomParrainAffiche } from "@/lib/parrains";
+import EnTeteEspace from "@/components/EnTeteEspace";
 import { createClient } from "@/lib/supabase/server";
 import { BoutonSigner } from "./BoutonSigner";
 
@@ -23,7 +24,7 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   // L'e-mail du parrain n'y figure pas : il n'est pas public.
   const { data: parrain } = await supabase
     .from("parrains_public")
-    .select("id, nom, prenom, telephone, chambre, promotion")
+    .select("id, nom_parrain, genre, telephone, chambre")
     .eq("id", id)
     .maybeSingle();
 
@@ -38,15 +39,15 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
   return (
     <section className="w-full max-w-md rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
       <h1 className="text-2xl font-bold text-titre sm:text-3xl">
-        {parrain.prenom} {parrain.nom}
+        {nomParrainAffiche(parrain.genre, parrain.nom_parrain)}
       </h1>
-      <p className="mt-1 text-sm text-texte-doux">Fiche du parrain</p>
+      <p className="mt-1 text-sm text-texte-doux">
+        Fiche {parrain.genre === "marraine" ? "de la marraine" : "du parrain"}
+      </p>
 
       <dl className="mt-6">
         <Ligne label="Téléphone" valeur={parrain.telephone} />
         <Ligne label="Chambre" valeur={parrain.chambre} />
-        <Ligne label="Promotion" valeur={parrain.promotion} />
-        {/* Statut du parrainage : à ajouter quand la table parrainages est connue */}
       </dl>
 
       <div className="mt-6">
@@ -54,10 +55,10 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <Link
-        href="/filleul/parrains"
+        href="/filleul/tableau-de-bord"
         className="mt-5 block text-center text-sm font-semibold text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol dark:text-accent"
       >
-        Retour à la liste
+        Retour au tableau de bord
       </Link>
     </section>
   );
@@ -65,13 +66,21 @@ async function Contenu({ params }: { params: Promise<{ id: string }> }) {
 
 export default function FicheParrain({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <main className="flex flex-1 flex-col items-center bg-fond px-4 pb-10 pt-16 sm:py-16">
-      <div className="mb-8 flex justify-center">
-        <Logo largeur={170} priority />
+    <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
+      <div className="mx-auto w-full max-w-4xl">
+        <EnTeteEspace pageConnexion="/connexion" accueil="/filleul/tableau-de-bord" />
+        <div className="mt-8 flex justify-center">
+          <Suspense
+            fallback={
+              <p role="status" className="text-sm text-texte-doux dark:text-white/70">
+                Chargement…
+              </p>
+            }
+          >
+            <Contenu params={params} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={<p className="text-texte-doux">Chargement…</p>}>
-        <Contenu params={params} />
-      </Suspense>
     </main>
   );
 }

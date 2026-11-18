@@ -1,31 +1,41 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import Logo from "@/components/Logo";
+import EnTeteEspace from "@/components/EnTeteEspace";
+import CercleStatistiques from "@/components/CercleStatistiques";
 import { createClient } from "@/lib/supabase/server";
+import { nomParrainAffiche } from "@/lib/parrains";
+import ListeMesParrains, { type LigneParrain, type Statut } from "./ListeMesParrains";
+import NotificationSignature from "./NotificationSignature";
 
-const modelesMessages = {
-  bienvenue: (prenom: string) =>
-    `Bienvenue ${prenom} ! Ton espace filleul est prêt. Tu peux dès maintenant consulter la liste des parrains.`,
-  signature: (prenomParrain: string) =>
-    `${prenomParrain} a signé ton parrainage. Félicitations !`,
-  revocation: (prenomParrain: string) =>
-    `${prenomParrain} a révoqué sa signature. Tu peux contacter un autre parrain.`,
+export const metadata: Metadata = {
+  title: "Tableau de bord filleul | Parrainage STIC",
 };
 
-type Parrainage = { statut: string; date_statut: string };
+const ORDRE: Statut[] = ["signe", "en_attente", "revoque"];
 
-function Stat({ label, valeur }: { label: string; valeur: number }) {
-  return (
-    <div className="rounded-2xl border border-bordure bg-carte p-5 text-center shadow-sm">
-      <p className="text-3xl font-bold text-titre">{valeur}</p>
-      <p className="mt-1 text-sm text-texte-doux">{label}</p>
-    </div>
-  );
+function formaterDate(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
 }
 
-async function Contenu() {
+function dateStatut(p: {
+  statut: Statut;
+  date_creation: string;
+  date_signature: string | null;
+  date_revocation: string | null;
+}): string {
+  if (p.statut === "signe") return `Signé le ${formaterDate(p.date_signature)}`;
+  if (p.statut === "revoque") return `Révoqué le ${formaterDate(p.date_revocation)}`;
+  return `En attente depuis le ${formaterDate(p.date_creation)}`;
+}
+
+async function Contenu({
+  searchParams,
+}: {
+  searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
+}) {
   // Contenu propre à chaque requête (session du filleul) : pas de pré-rendu.
   await connection();
   const supabase = await createClient();
@@ -36,26 +46,62 @@ async function Contenu() {
   if (!user) {
     redirect("/connexion");
   }
-  const { data: profil } = await supabase
-    .from("profiles")
-    .select("prenom")
-    .eq("id", user.id)
-    .single();
 
-  // La table n'a pas de colonne « date_statut » : on prend la date qui
-  // correspond au statut (création, signature ou révocation).
-  // La politique RLS « parrainages_select_own » limite la lecture aux
-  // parrainages du filleul connecté.
-  const { data, error } = await supabase
-    .from("parrainages")
-    .select("statut, date_creation, date_signature, date_revocation")
-    .eq("filleul_id", user.id);
+  const [{ data: profil }, { data: lignes, error }, { data: parrains }] = await Promise.all([
+    supabase.from("profiles").select("prenom").eq("id", user.id).maybeSingle(),
+    // RLS : uniquement les parrainages du filleul connecté. Un parrainage
+    // « en attente » existe avec chaque parrain validé (migration 024).
+    supabase
+      .from("parrainages")
+      .select("id, parrain_id, statut, date_creation, date_signature, date_revocation")
+      .eq("filleul_id", user.id),
+    // Parrains : vue sécurisée (parrains validés uniquement, pseudonyme
+    // nom_parrain au lieu du nom et du prénom, migrations 022 et 025).
+    supabase.from("parrains_public").select("id, genre, nom_parrain, telephone, chambre"),
+  ]);
   if (error) {
     console.error("Lecture des parrainages impossible :", error.message);
   }
-  const parrainages: Parrainage[] = (data ?? []).map((p) => ({
+
+  const infos = new Map((parrains ?? []).map((p) => [p.id, p]));
+  const parrainages = (lignes ?? [])
+    .filter((l) => infos.has(l.parrain_id))
+    .map((l) => {
+      const p = infos.get(l.parrain_id)!;
+      return {
+        ...l,
+        statut: l.statut as Statut,
+        nom: nomParrainAffiche(p.genre, p.nom_parrain),
+        pseudo: (p.nom_parrain as string | null)?.trim() ?? "",
+        telephone: p.telephone as string | null,
+        chambre: p.chambre as string | null,
+      };
+    })
+    // Signés d'abord, puis en attente, puis révoqués ; par nom ensuite.
+    .sort(
+      (a, b) => ORDRE.indexOf(a.statut) - ORDRE.indexOf(b.statut) || a.nom.localeCompare(b.nom),
+    );
+
+  const compte = (s: Statut) => parrainages.filter((p) => p.statut === s).length;
+
+  // Retour de signature (?signe=<id du parrain>) : notification « … vous a signé »,
+  // seulement si ce parrainage est bien signé.
+  const { signe } = await searchParams;
+  const signePar = parrainages.find(
+    (p) => typeof signe === "string" && p.parrain_id === signe && p.statut === "signe",
+  );
+
+  const lignesListe: LigneParrain[] = parrainages.map((p) => ({
+    id: p.id,
+    parrain_id: p.parrain_id,
     statut: p.statut,
-    date_statut:
+    nom: p.nom,
+    pseudo: p.pseudo,
+    telephone: p.telephone,
+    chambre: p.chambre,
+    dateStatut: dateStatut(p),
+    // Date de la dernière action (signature, révocation ou création), pour le tri.
+    dateTri:
       (p.statut === "signe"
         ? p.date_signature
         : p.statut === "revoque"
@@ -63,76 +109,76 @@ async function Contenu() {
           : p.date_creation) ?? p.date_creation,
   }));
 
-  const compte = (s: string) => parrainages.filter((p) => p.statut === s).length;
-
-  const parJour: Record<string, number> = {};
-  parrainages.forEach((p) => {
-    const jour = p.date_statut?.slice(0, 10);
-    if (jour) parJour[jour] = (parJour[jour] ?? 0) + 1;
-  });
-  const jours = Object.entries(parJour).sort(([a], [b]) => a.localeCompare(b));
-  const max = Math.max(1, ...jours.map(([, n]) => n));
-
   return (
-    <div className="w-full max-w-3xl space-y-6">
-      <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-titre sm:text-3xl">Tableau de bord</h1>
-        <p className="mt-1 text-sm text-texte-doux">Espace filleul</p>
-      </section>
+    <>
+      {signePar && <NotificationSignature nom={signePar.nom} />}
 
-      <section className="flex snap-x snap-mandatory gap-4 overflow-x-auto pd-4 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
-        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
-          <Stat label="En attente" valeur={compte("en_attente")} />
-        </div>
+      <div className="mt-8">
+        <h1 className="text-2xl font-bold text-titre sm:text-3xl dark:text-white">
+          Bonjour filleul {profil?.prenom}
+        </h1>
+        <p className="mt-1 text-sm text-texte-doux dark:text-white/70">
+          Espace filleul : suivi de vos parrains et marraines.
+        </p>
+      </div>
 
-        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
-          <Stat label="Signés" valeur={compte("signe")} />
-        </div>
-
-        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
-          <Stat label="Révoqués" valeur={compte("revoque")} />
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
-        <h2 className="text-base font-semibold text-titre">Évolution</h2>
-        {jours.length === 0 ? (
-          <p className="mt-2 text-sm text-texte-doux">Aucune donnée pour le moment.</p>
-        ) : (
-          <div className="mt-3 space-y-2">
-            {jours.map(([jour, n]) => (
-              <div key={jour} className="flex items-center gap-3 text-sm text-texte">
-                <span className="w-24 shrink-0 text-texte-doux">{jour}</span>
-                <div
-                  className="h-3 rounded-full bg-accent"
-                  style={{ width: `${(n / max) * 100}%` }}
-                />
-                <span>{n}</span>
-              </div>
-            ))}
+      {/* Statistiques */}
+      <section aria-label="Statistiques" className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+        {(["en_attente", "signe", "revoque"] as Statut[]).map((s) => (
+          <div key={s} className="rounded-xl border border-bordure bg-carte p-3 shadow-sm sm:p-5">
+            <p className="text-2xl font-bold text-titre sm:text-4xl">{compte(s)}</p>
+            <p className="mt-1 text-xs font-medium text-texte-doux sm:text-sm">
+              {s === "en_attente" ? "En attente" : s === "signe" ? "Signés" : "Révoqués"}
+            </p>
           </div>
-        )}
+        ))}
       </section>
 
-      <Link
-        href="/filleul/parrains"
-        className="flex w-full items-center justify-center rounded-lg bg-accent px-4 py-3 text-base font-semibold text-sur-accent transition-colors hover:bg-accent-survol focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-      >
-        Voir la liste des parrains
-      </Link>
-    </div>
+      {/* Cercle de statistiques + mini graphe */}
+      <div className="mt-6">
+        <CercleStatistiques
+          titre="Répartition de mes parrainages"
+          unite="parrains"
+          repartition={{
+            signe: compte("signe"),
+            en_attente: compte("en_attente"),
+            revoque: compte("revoque"),
+          }}
+        />
+      </div>
+
+      {/* Liste des parrainages */}
+      <section className="mt-6 rounded-2xl border border-bordure bg-carte p-4 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold text-titre">Mes parrains</h2>
+
+        <ListeMesParrains lignes={lignesListe} />
+      </section>
+    </>
   );
 }
 
-export default function TableauDeBord() {
+export default function TableauDeBord({
+  searchParams,
+}: {
+  searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
+}) {
   return (
-    <main className="flex flex-1 flex-col items-center bg-fond px-4 pb-10 pt-16 sm:py-16">
-      <div className="mb-8 flex justify-center">
-        <Logo largeur={170} priority />
+    <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
+      <div className="mx-auto w-full max-w-4xl">
+        <EnTeteEspace pageConnexion="/connexion" accueil="/filleul/tableau-de-bord" />
+        <Suspense
+          fallback={
+            <p
+              role="status"
+              className="mt-10 text-center text-sm text-texte-doux dark:text-white/70"
+            >
+              Chargement de votre tableau de bord…
+            </p>
+          }
+        >
+          <Contenu searchParams={searchParams} />
+        </Suspense>
       </div>
-      <Suspense fallback={<p className="text-texte-doux">Chargement…</p>}>
-        <Contenu />
-      </Suspense>
     </main>
   );
 }
