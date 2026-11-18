@@ -7,6 +7,7 @@ export type Parrain = {
   id: string;
   nom: string;
   prenom: string;
+  genre: string | null;
   telephone: string | null;
   chambre: string | null;
   promotion: string | null;
@@ -25,14 +26,20 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
 
   const affiches = useMemo(() => {
     const terme = q.trim().toLowerCase();
+
     return parrains
       .filter((p) =>
-        `${p.nom} ${p.prenom} ${p.chambre ?? ""} ${p.promotion ?? ""}`
+        `${p.nom} ${p.genre ?? ""} ${p.chambre ?? ""} ${p.promotion ?? ""}`
           .toLowerCase()
           .includes(terme)
       )
       .sort((a, b) => (a[tri] ?? "").localeCompare(b[tri] ?? ""));
   }, [parrains, q, tri]);
+
+  function titre(p: Parrain) {
+    const estMarraine = p.genre?.toLowerCase() === "femme";
+    return `${estMarraine ? "Marraine" : "Parrain"} ${p.prenom} ${p.nom}`;
+  }
 
   return (
     <section className="w-full max-w-5xl rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
@@ -49,6 +56,7 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
           placeholder="Rechercher un nom, une chambre, une promotion…"
           className={`${classeChamp} flex-1`}
         />
+
         <select
           value={tri}
           onChange={(e) => setTri(e.target.value as Tri)}
@@ -62,7 +70,7 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
       </div>
 
       {affiches.length === 0 && (
-        <p className="mt-6 text-sm text-texte-doux">Aucun parrain trouvé.</p>
+        <p className="mt-6 text-sm text-texte-doux">Aucun parrain ou marraine trouvé.</p>
       )}
 
       {/* Mobile : cartes */}
@@ -73,7 +81,7 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
               href={`/filleul/parrains/${p.id}`}
               className="font-semibold text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
             >
-              {p.prenom} {p.nom}
+              {titre(p)}
             </Link>
             <p className="mt-1 text-sm text-texte-doux">
               {p.telephone ?? "—"} · Chambre {p.chambre ?? "—"} · {p.promotion ?? "—"}
@@ -89,7 +97,6 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
             <th className="p-3 font-medium">Nom</th>
             <th className="p-3 font-medium">Téléphone</th>
             <th className="p-3 font-medium">Chambre</th>
-            <th className="p-3 font-medium">Promotion</th>
           </tr>
         </thead>
         <tbody>
@@ -100,7 +107,7 @@ export function ListeParrains({ parrains }: { parrains: Parrain[] }) {
                   href={`/filleul/parrains/${p.id}`}
                   className="font-semibold text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
                 >
-                  {p.prenom} {p.nom}
+                  {titre(p)}
                 </Link>
               </td>
               <td className="p-3">{p.telephone ?? "—"}</td>

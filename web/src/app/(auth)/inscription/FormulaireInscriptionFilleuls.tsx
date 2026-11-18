@@ -160,6 +160,7 @@ export default function FormulaireInscription() {
         {champ("Prénom", "prenom", "text", "given-name")}
       </div>
       {champ("Adresse e-mail", "email", "email", "email")}
+      {champ("Téléphone", "telephone", "tel", "tel")}
 
       {champ("Mot de passe", "motDePasse", afficherMdp ? "text" : "password", "new-password")}
       {champ(

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/clients";
+import Link from "next/link";
 
 const PAGE_APRES_CONNEXION = "/filleul/tableau-de-bord";
 
@@ -146,6 +147,15 @@ export default function FormulaireConnexion() {
           </button>
         </div>
       </div>
+      <div className="-mt-3 text-right">
+
+        <Link
+          href="/mot-de-passe-oublie-filleul"
+          className="text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
+        >
+          Mot de passe oublié ?
+        </Link>
+    </div>
 
       <button
         type="submit"
