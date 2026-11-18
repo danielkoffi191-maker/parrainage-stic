@@ -19,7 +19,7 @@ export default function PageReinitialisationParrain() {
             Mot de passe oublié
           </h1>
           <p className="mt-1 text-sm text-texte-doux">
-            Recevez un lien de réinitialisation par e-mail.
+            Mot de passe de connexion : recevez un lien de réinitialisation par e-mail.
           </p>
 
           <FormulaireReinitialisation />

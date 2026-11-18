@@ -36,7 +36,7 @@ export default function PageConnexionParrain() {
             href="/acces"
             className="font-medium text-texte-doux underline decoration-bordure underline-offset-4 hover:text-titre dark:text-white/70 dark:hover:text-white"
           >
-            ← Retour au choix de l&apos;espace
+            Retour au choix de l&apos;espace
           </Link>
         </p>
       </div>

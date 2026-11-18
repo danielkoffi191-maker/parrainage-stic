@@ -1,11 +1,10 @@
 "use client";
 
-// Réinitialisation des mots de passe parrain (deux procédures séparées) :
-//   - mot de passe de CONNEXION : géré par Supabase Auth (resetPasswordForEmail) ;
-//   - mot de passe de SIGNATURE : géré par l'Edge Function "reinitialiser-signature"
-//     (backend, Personne 1), car il est stocké haché dans secrets_parrains.
-// Dans les deux cas : le parrain saisit son e-mail, reçoit un lien, et choisit
-// un nouveau mot de passe depuis ce lien.
+// Réinitialisation du mot de passe de CONNEXION d'un parrain (Supabase Auth,
+// resetPasswordForEmail). Le parrain saisit son e-mail, reçoit un lien et
+// choisit un nouveau mot de passe sur /parrain/nouveau-mot-de-passe.
+// Le mot de passe de SIGNATURE se gère depuis le tableau de bord
+// (onglet « Mon profil ») : il faut être connecté.
 // Pour ne pas révéler quels e-mails ont un compte, le message de confirmation
 // est le même que l'adresse existe ou non.
 
@@ -13,15 +12,12 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/clients";
 
-type TypeMdp = "connexion" | "signature";
-
 const CLASSE_CHAMP =
   "mt-1.5 block w-full rounded-lg border border-bordure bg-champ px-3.5 py-2.5 text-base text-texte " +
   "placeholder:text-texte-doux/70 outline-none transition " +
   "focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40 disabled:opacity-60";
 
 export default function FormulaireReinitialisation() {
-  const [type, setType] = useState<TypeMdp>("connexion");
   const [email, setEmail] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
@@ -39,30 +35,10 @@ export default function FormulaireReinitialisation() {
 
     setChargement(true);
     try {
-      if (type === "connexion") {
-        // Procédure intégrée de Supabase : envoi d'un lien de réinitialisation.
-        const supabase = createClient();
-        await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-          redirectTo: `${window.location.origin}/parrain/nouveau-mot-de-passe`,
-        });
-      } else {
-        // Procédure custom (mot de passe de signature) : Edge Function backend.
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/reinitialiser-signature`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}`,
-            },
-            body: JSON.stringify({ email: email.trim().toLowerCase(), base_url: window.location.origin }),
-          }
-        );
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-      }
-
+      const supabase = createClient();
+      await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/parrain/nouveau-mot-de-passe`,
+      });
       // Même message dans tous les cas (on ne révèle pas si l'e-mail a un compte).
       setEnvoye(true);
     } catch {
@@ -81,10 +57,9 @@ export default function FormulaireReinitialisation() {
         </div>
         <p className="text-base font-semibold text-titre">E-mail envoyé.</p>
         <p className="mt-2 text-sm leading-relaxed text-texte-doux">
-          Si un compte parrain est associé à cette adresse, un lien pour choisir
-          un nouveau{" "}
-          {type === "connexion" ? "mot de passe de connexion" : "mot de passe de signature"}{" "}
-          vient de vous être envoyé. Pensez à vérifier vos courriers indésirables.
+          Si un compte parrain est associé à cette adresse, un lien pour choisir un nouveau mot
+          de passe de connexion vient de vous être envoyé. Pensez à vérifier vos courriers
+          indésirables.
         </p>
         <Link
           href="/parrain/connexion"
@@ -107,23 +82,6 @@ export default function FormulaireReinitialisation() {
         </div>
       )}
 
-      {/* Choix du mot de passe à réinitialiser */}
-      <fieldset>
-        <legend className="text-sm font-semibold text-titre">
-          Quel mot de passe avez-vous oublié ?
-        </legend>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <CarteChoix label="Connexion" valeur="connexion" actif={type === "connexion"} onClick={setType} disabled={chargement} />
-          <CarteChoix label="Signature" valeur="signature" actif={type === "signature"} onClick={setType} disabled={chargement} />
-        </div>
-        <p className="mt-2 text-xs leading-relaxed text-texte-doux">
-          {type === "connexion"
-            ? "Le mot de passe pour entrer dans votre espace."
-            : "Le mot de passe qui confirme une signature ou une révocation."}
-        </p>
-      </fieldset>
-
-      {/* Adresse e-mail */}
       <div>
         <label htmlFor="email" className="text-sm font-medium text-texte">
           Votre adresse e-mail
@@ -139,6 +97,10 @@ export default function FormulaireReinitialisation() {
           disabled={chargement}
           className={CLASSE_CHAMP}
         />
+        <p className="mt-2 text-xs leading-relaxed text-texte-doux">
+          Vous recevrez un lien pour choisir un nouveau mot de passe de connexion. Pour le mot de
+          passe de signature, connectez-vous puis ouvrez l&apos;onglet « Mon profil ».
+        </p>
       </div>
 
       <button
@@ -161,44 +123,5 @@ export default function FormulaireReinitialisation() {
         </Link>
       </p>
     </form>
-  );
-}
-
-// Carte de choix (Connexion / Signature).
-function CarteChoix({
-  label,
-  valeur,
-  actif,
-  onClick,
-  disabled,
-}: {
-  label: string;
-  valeur: TypeMdp;
-  actif: boolean;
-  onClick: (v: TypeMdp) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onClick(valeur)}
-      disabled={disabled}
-      aria-pressed={actif}
-      className={`flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-base font-medium transition-colors disabled:opacity-60 ${
-        actif
-          ? "border-accent bg-accent/10 text-titre"
-          : "border-bordure bg-champ text-texte hover:border-accent/50"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
-          actif ? "border-accent bg-accent text-sur-accent" : "border-bordure"
-        }`}
-      >
-        {actif ? "✓" : ""}
-      </span>
-      {label}
-    </button>
   );
 }

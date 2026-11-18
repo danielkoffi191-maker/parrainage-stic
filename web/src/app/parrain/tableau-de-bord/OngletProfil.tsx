@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
+import SectionMdpSignature from "./SectionMdpSignature";
 
 export type ProfilComplet = {
   nom: string;
@@ -237,6 +238,9 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
           </div>
         </form>
       </section>
+
+      {/* Mot de passe de signature : changement + oubli */}
+      <SectionMdpSignature email={profil.email} />
     </div>
   );
 }

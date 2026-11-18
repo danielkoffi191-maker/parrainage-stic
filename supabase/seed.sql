@@ -8,6 +8,9 @@
 --   ismael@test.com   -> filleul, parrainage EN ATTENTE
 --   marie@test.com    -> filleule, parrainage RÉVOQUÉ
 --   admin@test.com    -> administrateur validé
+--   fatou@test.com    -> filleule, parrainage EN ATTENTE (pour tester la signature)
+--   yao@test.com      -> filleul,  parrainage EN ATTENTE (pour tester la signature)
+--   awa@test.com      -> filleule, parrainage EN ATTENTE (pour tester la signature)
 
 DO $$
 DECLARE
@@ -16,6 +19,9 @@ DECLARE
   v_f1      UUID := '20000000-0000-4000-8000-000000000001';
   v_f2      UUID := '20000000-0000-4000-8000-000000000002';
   v_f3      UUID := '20000000-0000-4000-8000-000000000003';
+  v_f4      UUID := '20000000-0000-4000-8000-000000000004';
+  v_f5      UUID := '20000000-0000-4000-8000-000000000005';
+  v_f6      UUID := '20000000-0000-4000-8000-000000000006';
   u RECORD;
 BEGIN
   -- Comptes de connexion (Supabase Auth)
@@ -24,7 +30,10 @@ BEGIN
       (v_admin,   'admin@test.com'),
       (v_f1,      'aya@test.com'),
       (v_f2,      'ismael@test.com'),
-      (v_f3,      'marie@test.com')) AS t(id, email)
+      (v_f3,      'marie@test.com'),
+      (v_f4,      'fatou@test.com'),
+      (v_f5,      'yao@test.com'),
+      (v_f6,      'awa@test.com')) AS t(id, email)
   LOOP
     INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password,
       email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -45,7 +54,10 @@ BEGIN
     (v_admin,   'ADMIN',     'Test',   'admin@test.com',   NULL, NULL,  'admin',   NULL,     NULL,      TRUE),
     (v_f1,      'KOUASSI',   'Aya',    'aya@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f2,      'TRAORE',    'Ismaël', 'ismael@test.com',  NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
-    (v_f3,      'N''GUESSAN','Marie',  'marie@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE);
+    (v_f3,      'N''GUESSAN','Marie',  'marie@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
+    (v_f4,      'DIALLO',    'Fatou',  'fatou@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
+    (v_f5,      'KONAN',     'Yao',    'yao@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
+    (v_f6,      'BAMBA',     'Awa',    'awa@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE);
 
   -- Mot de passe de signature du parrain (haché comme en production)
   INSERT INTO public.secrets_parrains (parrain_id, mdp_signature_hache)
@@ -55,5 +67,8 @@ BEGIN
   INSERT INTO public.parrainages (filleul_id, parrain_id, statut, date_signature, date_revocation) VALUES
     (v_f1, v_parrain, 'signe',      now() - interval '2 days', NULL),
     (v_f2, v_parrain, 'en_attente', NULL, NULL),
-    (v_f3, v_parrain, 'revoque',    now() - interval '5 days', now() - interval '3 days');
+    (v_f3, v_parrain, 'revoque',    now() - interval '5 days', now() - interval '3 days'),
+    (v_f4, v_parrain, 'en_attente', NULL, NULL),
+    (v_f5, v_parrain, 'en_attente', NULL, NULL),
+    (v_f6, v_parrain, 'en_attente', NULL, NULL);
 END $$;
