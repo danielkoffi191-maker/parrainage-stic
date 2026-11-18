@@ -4,6 +4,7 @@
 --
 -- Comptes créés (mot de passe de connexion : test1234) :
 --   parrain@test.com  -> parrain validé, mot de passe de SIGNATURE : signature1234
+--   marraine@test.com -> marraine validée, mot de passe de SIGNATURE : signature1234
 --   aya@test.com      -> filleule, parrainage SIGNÉ
 --   ismael@test.com   -> filleul, parrainage EN ATTENTE
 --   marie@test.com    -> filleule, parrainage RÉVOQUÉ
@@ -16,6 +17,7 @@ DO $$
 DECLARE
   v_parrain UUID := '10000000-0000-4000-8000-000000000001';
   v_admin   UUID := '10000000-0000-4000-8000-000000000002';
+  v_marraine UUID := '10000000-0000-4000-8000-000000000003';
   v_f1      UUID := '20000000-0000-4000-8000-000000000001';
   v_f2      UUID := '20000000-0000-4000-8000-000000000002';
   v_f3      UUID := '20000000-0000-4000-8000-000000000003';
@@ -28,6 +30,7 @@ BEGIN
   FOR u IN SELECT * FROM (VALUES
       (v_parrain, 'parrain@test.com'),
       (v_admin,   'admin@test.com'),
+      (v_marraine, 'marraine@test.com'),
       (v_f1,      'aya@test.com'),
       (v_f2,      'ismael@test.com'),
       (v_f3,      'marie@test.com'),
@@ -52,6 +55,7 @@ BEGIN
   INSERT INTO public.profiles (id, nom, prenom, email, telephone, chambre, role, promotion, genre, valide) VALUES
     (v_parrain, 'KARAMOKO',  'Hassan', 'parrain@test.com', '07 00 00 00 01', 'B12', 'parrain', '25 INP', 'parrain', TRUE),
     (v_admin,   'ADMIN',     'Test',   'admin@test.com',   NULL, NULL,  'admin',   NULL,     NULL,      TRUE),
+    (v_marraine,'COULIBALY', 'Mariam', 'marraine@test.com','07 00 00 00 02', 'A05', 'parrain', '25 INP', 'marraine', TRUE),
     (v_f1,      'KOUASSI',   'Aya',    'aya@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f2,      'TRAORE',    'Ismaël', 'ismael@test.com',  NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f3,      'N''GUESSAN','Marie',  'marie@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
@@ -61,7 +65,8 @@ BEGIN
 
   -- Mot de passe de signature du parrain (haché comme en production)
   INSERT INTO public.secrets_parrains (parrain_id, mdp_signature_hache)
-  VALUES (v_parrain, extensions.crypt('signature1234', extensions.gen_salt('bf')));
+  VALUES (v_parrain,  extensions.crypt('signature1234', extensions.gen_salt('bf'))),
+         (v_marraine, extensions.crypt('signature1234', extensions.gen_salt('bf')));
 
   -- Parrainages : un signé, un en attente, un révoqué
   INSERT INTO public.parrainages (filleul_id, parrain_id, statut, date_signature, date_revocation) VALUES

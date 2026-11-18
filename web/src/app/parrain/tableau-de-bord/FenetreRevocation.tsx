@@ -3,24 +3,26 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
 import { formaterDate, nomComplet, type Parrainage } from "./TableauDeBordParrain";
+import { messageAccesRefuse, type Genre } from "./genre";
 
 type Props = {
   parrainage: Parrainage;
   onFermer: () => void;
   /** Appelé après une révocation réussie (pour recharger la liste). */
   onRevoque: () => void;
+  /** Genre du compte connecté ("parrain" ou "marraine"), pour accorder les messages. */
+  genre?: Genre;
 };
 
 /** Messages affichés selon le code renvoyé par la fonction Edge "revoquer-signature". */
 const MESSAGES: Record<string, string> = {
   mdp_invalide: "Mot de passe de signature incorrect. Attention : après 3 erreurs, la révocation est bloquée 24 h.",
   bloque: "Trop de tentatives incorrectes : la révocation de ce parrainage est bloquée. Réessayez plus tard ou contactez l'administrateur.",
-  acces_refuse: "Vous n'êtes pas autorisé à révoquer ce parrainage.",
   statut_invalide: "Ce parrainage n'est plus signé : il ne peut pas être révoqué.",
   erreur_configuration: "Aucun mot de passe de signature n'est configuré pour votre compte. Contactez l'administrateur.",
 };
 
-export default function FenetreRevocation({ parrainage, onFermer, onRevoque }: Props) {
+export default function FenetreRevocation({ parrainage, onFermer, onRevoque, genre }: Props) {
   const [mdpSignature, setMdpSignature] = useState("");
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -78,7 +80,11 @@ export default function FenetreRevocation({ parrainage, onFermer, onRevoque }: P
 
       if (code !== "ok") {
         setMdpSignature("");
-        setErreur(MESSAGES[code ?? ""] ?? "La révocation a échoué. Réessayez dans un instant.");
+        setErreur(
+          code === "acces_refuse"
+            ? messageAccesRefuse(genre, "révoquer ce parrainage")
+            : (MESSAGES[code ?? ""] ?? "La révocation a échoué. Réessayez dans un instant."),
+        );
         return;
       }
 

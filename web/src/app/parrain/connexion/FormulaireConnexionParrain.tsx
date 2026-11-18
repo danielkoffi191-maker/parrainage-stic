@@ -81,9 +81,20 @@ export default function FormulaireConnexionParrain() {
         return;
       }
 
+      if (profil.role === "admin") {
+        // Un administrateur qui se connecte ici est envoyé vers le back-office.
+        // La garde /admin (GardeAdmin.tsx) revérifie le rôle et la validation.
+        setEmail("");
+        setMotDePasse("");
+        setAfficherMdp(false);
+        router.replace("/admin/dashboard");
+        router.refresh();
+        return;
+      }
+
       if (profil.role !== "parrain") {
         await supabase.auth.signOut();
-        setErreur("Ce compte n'est pas un compte parrain. Utilisez la connexion filleul.");
+        setErreur("Ce compte n'est pas un compte parrain ou marraine. Utilisez la connexion filleul.");
         return;
       }
 

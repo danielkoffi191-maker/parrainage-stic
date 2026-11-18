@@ -7,6 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
+import { messageAccesRefuse, type Genre } from "./genre";
 
 type Msg = { type: "ok" | "erreur"; texte: string } | null;
 
@@ -15,7 +16,6 @@ const MESSAGES: Record<string, string> = {
   bloque: "Trop d'échecs : le changement est bloqué pendant 24 heures. Utilisez « Mot de passe de signature oublié ? » si besoin.",
   identique: "Le nouveau mot de passe doit être différent de l'ancien.",
   donnees_invalides: "Le nouveau mot de passe doit contenir au moins 8 caractères, lettres et chiffres uniquement.",
-  acces_refuse: "Vous n'êtes pas autorisé à modifier ce mot de passe.",
 };
 
 const classeChamp =
@@ -41,7 +41,7 @@ function Message({ type, texte }: { type: "ok" | "erreur"; texte: string }) {
   );
 }
 
-export default function SectionMdpSignature({ email }: { email: string }) {
+export default function SectionMdpSignature({ email, genre }: { email: string; genre?: Genre }) {
   const [ancien, setAncien] = useState("");
   const [nouveau, setNouveau] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -79,7 +79,13 @@ export default function SectionMdpSignature({ email }: { email: string }) {
         return;
       }
       if (data !== "ok") {
-        setMsgChangement({ type: "erreur", texte: MESSAGES[data as string] ?? "Le changement a échoué." });
+        setMsgChangement({
+          type: "erreur",
+          texte:
+            data === "acces_refuse"
+              ? messageAccesRefuse(genre, "modifier ce mot de passe")
+              : (MESSAGES[data as string] ?? "Le changement a échoué."),
+        });
         return;
       }
       setMsgChangement({ type: "ok", texte: "Votre mot de passe de signature a été modifié." });

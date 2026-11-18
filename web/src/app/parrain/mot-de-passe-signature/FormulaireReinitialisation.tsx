@@ -57,7 +57,7 @@ export default function FormulaireReinitialisation() {
         </div>
         <p className="text-base font-semibold text-titre">E-mail envoyé.</p>
         <p className="mt-2 text-sm leading-relaxed text-texte-doux">
-          Si un compte parrain est associé à cette adresse, un lien pour choisir un nouveau mot
+          Si un compte parrain ou marraine est associé à cette adresse, un lien pour choisir un nouveau mot
           de passe de connexion vient de vous être envoyé. Pensez à vérifier vos courriers
           indésirables.
         </p>

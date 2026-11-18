@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 import FormulaireConnexionParrain from "./FormulaireConnexionParrain";
 
 export const metadata: Metadata = {
-  title: "Connexion parrain | Parrainage STIC",
+  title: "Connexion parrain / marraine | Parrainage STIC",
 };
 
 export default function PageConnexionParrain() {

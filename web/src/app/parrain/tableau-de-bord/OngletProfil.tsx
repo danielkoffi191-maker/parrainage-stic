@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
 import SectionMdpSignature from "./SectionMdpSignature";
+import { messageAccesRefuse, motsGenre } from "./genre";
 
 export type ProfilComplet = {
   nom: string;
@@ -22,7 +23,6 @@ type Props = {
 const MESSAGES_PROFIL: Record<string, string> = {
   telephone_invalide: "Numéro de téléphone invalide (8 à 20 caractères : chiffres, espaces, +, -).",
   chambre_invalide: "Le numéro de chambre ne doit pas dépasser 30 caractères.",
-  acces_refuse: "Vous n'êtes pas autorisé à modifier ce profil.",
 };
 
 const classeChamp =
@@ -87,7 +87,13 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
         return;
       }
       if (data !== "ok") {
-        setMsgProfil({ type: "erreur", texte: MESSAGES_PROFIL[data as string] ?? "L'enregistrement a échoué." });
+        setMsgProfil({
+          type: "erreur",
+          texte:
+            data === "acces_refuse"
+              ? messageAccesRefuse(profil.genre, "modifier ce profil")
+              : (MESSAGES_PROFIL[data as string] ?? "L'enregistrement a échoué."),
+        });
         return;
       }
       setMsgProfil({ type: "ok", texte: "Vos coordonnées ont été enregistrées." });
@@ -146,7 +152,7 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
           <ChampLecture libelle="Nom" valeur={profil.nom} />
           <ChampLecture libelle="Prénom" valeur={profil.prenom} />
           <ChampLecture libelle="E-mail" valeur={profil.email} />
-          <ChampLecture libelle="Rôle" valeur={profil.genre === "marraine" ? "Marraine" : "Parrain"} />
+          <ChampLecture libelle="Rôle" valeur={motsGenre(profil.genre).Role} />
         </dl>
         <p className="mt-4 text-xs text-texte-doux">
           Pour corriger ces informations, contactez l&apos;administrateur.
@@ -240,7 +246,7 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
       </section>
 
       {/* Mot de passe de signature : changement + oubli */}
-      <SectionMdpSignature email={profil.email} />
+      <SectionMdpSignature email={profil.email} genre={profil.genre} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import BoutonTheme from "@/components/BoutonTheme";
 import { createClient } from "@/lib/supabase/clients";
 import FenetreRevocation from "./FenetreRevocation";
 import OngletProfil, { type ProfilComplet } from "./OngletProfil";
+import { motsGenre } from "./genre";
 
 const PAGE_CONNEXION = "/parrain/connexion";
 
@@ -174,6 +175,12 @@ export default function TableauDeBordParrain() {
     void charger();
   }, [charger]);
 
+  // Titre de l'onglet du navigateur accordé au genre (le titre de page.tsx est fixe).
+  useEffect(() => {
+    if (!profil) return;
+    document.title = `Tableau de bord ${motsGenre(profil.genre).role} | Parrainage STIC`;
+  }, [profil]);
+
   // Lien « Ce n'était pas moi » : afficher et mettre en évidence le filleul concerné.
   useEffect(() => {
     if (chargement) return;
@@ -253,7 +260,7 @@ export default function TableauDeBordParrain() {
             Bonjour {profil?.prenom}
           </h1>
           <p className="mt-1 text-sm text-texte-doux dark:text-white/70">
-            Espace {profil?.genre === "marraine" ? "marraine" : "parrain"} :
+            Espace {motsGenre(profil?.genre).role} :
             suivi de vos filleuls.
           </p>
         </div>
@@ -524,6 +531,7 @@ export default function TableauDeBordParrain() {
       {aRevoquer && (
         <FenetreRevocation
           parrainage={aRevoquer}
+          genre={profil?.genre}
           onFermer={() => setARevoquer(null)}
           onRevoque={() => {
             if (aRevoquer.id === cible) setCible(null);
