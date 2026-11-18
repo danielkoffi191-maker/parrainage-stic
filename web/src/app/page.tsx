@@ -3,13 +3,6 @@
 // Grand écran : logo à l'extrême gauche, dans l'en-tête.
 import Image from "next/image";
 import Link from "next/link";
-import { Montserrat } from "next/font/google";
-
-const police = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
 
 // Apparition en fondu avec un délai en secondes
 const apparition = (delai: number) => ({
@@ -28,7 +21,7 @@ const DELAI_SUITE = 0.6;
 
 export default function Accueil() {
   return (
-    <div className={`${police.className} flex h-dvh flex-col overflow-hidden bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
+    <div className={`font-sans flex h-dvh flex-col overflow-hidden bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
       <style>{ANIMATIONS}</style>
 
       {/* En-tête : visible seulement sur grand écran, logo à l'extrême gauche */}
@@ -40,6 +33,7 @@ export default function Accueil() {
             width={160}
             height={160}
             className="block h-10 w-auto"
+              style={{ width: "auto" }}
             priority
           />
         </div>
@@ -55,6 +49,7 @@ export default function Accueil() {
               width={160}
               height={160}
               className="block h-20 w-auto"
+              style={{ width: "auto" }}
               priority
             />
           </div>

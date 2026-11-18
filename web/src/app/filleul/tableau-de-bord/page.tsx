@@ -56,19 +56,20 @@ async function Contenu() {
       <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold text-titre sm:text-3xl">Tableau de bord</h1>
         <p className="mt-1 text-sm text-texte-doux">Espace filleul</p>
-
-        <h2 className="mt-6 text-base font-semibold text-titre">Messages envoyés</h2>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-texte">
-          <li>{modelesMessages.bienvenue(profil?.prenom ?? "")}</li>
-          <li>{modelesMessages.signature("Prénom du parrain")}</li>
-          <li>{modelesMessages.revocation("Prénom du parrain")}</li>
-        </ul>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Stat label="En attente" valeur={compte("en_attente")} />
-        <Stat label="Signés" valeur={compte("signe")} />
-        <Stat label="Révoqués" valeur={compte("revoque")} />
+      <section className="flex snap-x snap-mandatory gap-4 overflow-x-auto pd-4 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0">
+        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
+          <Stat label="En attente" valeur={compte("en_attente")} />
+        </div>
+
+        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
+          <Stat label="Signés" valeur={compte("signe")} />
+        </div>
+
+        <div className="w-[85%] shrinks-0 snap-start sm:w-auto">
+          <Stat label="Révoqués" valeur={compte("revoque")} />
+        </div>
       </section>
 
       <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">

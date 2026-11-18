@@ -92,6 +92,11 @@ export default function TableauParrains({
                     <span className="ml-2 text-xs text-zinc-500">
                       {p.genre === "marraine" ? "Marraine" : "Parrain"}
                     </span>
+                    {p.valide === false && (
+                    <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
+                      Compte non validé
+                    </span>
+                    )}
                   </td>
                   <td className="py-2 pr-4">
                     {p.telephone ? (

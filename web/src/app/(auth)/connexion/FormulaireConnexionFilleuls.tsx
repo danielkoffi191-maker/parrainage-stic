@@ -127,6 +127,7 @@ export default function FormulaireConnexion() {
         <div className="relative">
           <input
             id="mot-de-passe"
+            placeholder="*******"
             type={afficherMdp ? "text" : "password"}
             autoComplete="current-password"
             value={motDePasse}

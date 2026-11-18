@@ -1,0 +1,212 @@
+/* Habillage du back-office. Tout est limité à la classe .admin-ui :
+   aucune autre page du site n'est affectée. */
+
+.admin-ui {
+  /* Palette issue des consignes de design */
+  --admin-fond: #172a40;
+  --admin-accent: #f4c01f;
+  --admin-accent-survol: #e0ad0f;
+  --admin-titre: #16235c;
+
+  /* Les filtres actifs des tableaux utilisent bg-foreground / text-background :
+     dans le back-office, ils deviennent bleu marine avec un texte blanc. */
+  --foreground: #172a40;
+  --background: #ffffff;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--admin-fond);
+  color: var(--admin-fond);
+  color-scheme: light;
+}
+
+/* Cartes de statistiques : discrètes, le jaune reste réservé aux actions. */
+.admin-ui .carte-stat {
+  border-radius: 0.75rem;
+  background-color: #f3f6fa;
+  padding: 1rem 1.25rem;
+}
+
+.admin-ui .carte-stat > p:first-child {
+  color: #4a5a6e;
+}
+
+.admin-ui .carte-stat > p:last-child {
+  color: var(--admin-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tableaux : chiffres alignés et en-têtes plus lisibles. */
+.admin-ui table {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-ui thead th {
+  color: #4a5a6e;
+  font-weight: 600;
+}
+
+@layer base {
+  .admin-ui h1 {
+    color: var(--admin-titre);
+  }
+
+  .admin-ui button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  .admin-ui button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Le survol n'existe pas au doigt : on ne le règle que pour une souris. */
+  @media (hover: hover) {
+    .admin-ui tbody tr:hover {
+      background-color: rgb(23 42 64 / 0.04);
+    }
+  }
+
+  .admin-ui :focus-visible {
+    outline: 2px solid var(--admin-titre);
+    outline-offset: 2px;
+  }
+
+  .admin-ui header :focus-visible {
+    outline-color: var(--admin-accent);
+  }
+}
+
+@layer components {
+  /* Boutons : une base commune et trois variantes. */
+  .admin-ui .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+
+  .admin-ui .btn:disabled {
+    opacity: 0.6;
+  }
+
+  /* Boutons dans une ligne de tableau : plus compacts, mais assez grands
+     pour être touchés du doigt sur un téléphone. */
+  .admin-ui .btn-petit {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 40rem) {
+    .admin-ui .btn-petit {
+      min-height: 2.5rem;
+    }
+  }
+
+  /* Action principale : le jaune du logo. */
+  .admin-ui .btn-primaire {
+    background-color: var(--admin-accent);
+    color: var(--admin-fond);
+  }
+
+  .admin-ui .btn-primaire:hover:not(:disabled) {
+    background-color: var(--admin-accent-survol);
+  }
+
+  /* Action secondaire : contour bleu marine. */
+  .admin-ui .btn-secondaire {
+    border-color: rgb(23 42 64 / 0.3);
+    background-color: transparent;
+    color: var(--admin-fond);
+  }
+
+  .admin-ui .btn-secondaire:hover:not(:disabled) {
+    background-color: rgb(23 42 64 / 0.07);
+  }
+
+  /* Action de refus : contour rouge. */
+  .admin-ui .btn-danger {
+    border-color: rgb(180 35 24 / 0.4);
+    background-color: transparent;
+    color: #b42318;
+  }
+
+  .admin-ui .btn-danger:hover:not(:disabled) {
+    background-color: #fef3f2;
+  }
+
+  /* Badges : le sens passe aussi par le texte, jamais par la couleur seule. */
+  .admin-ui .badge {
+    display: inline-block;
+    border-radius: 9999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  .admin-ui .badge-ok {
+    background-color: #dcfce7;
+    color: #166534;
+  }
+
+  .admin-ui .badge-attente {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+
+  .admin-ui .badge-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+  }
+
+  .admin-ui .badge-neutre {
+    background-color: #eef1f5;
+    color: #3b4a5c;
+  }
+}
+
+/* Petits écrans (téléphones). */
+@media (max-width: 40rem) {
+  /* Marges plus étroites pour gagner de la largeur. */
+  .admin-ui main {
+    padding: 1rem;
+  }
+
+  /* Les tableaux gardent une largeur lisible et défilent dans leur cadre,
+     au lieu d'écraser leurs colonnes. */
+  .admin-ui table {
+    min-width: 40rem;
+  }
+
+  /* Éléments tactiles : au moins 40 px de haut. */
+  .admin-ui header nav a,
+  .admin-ui header button,
+  .admin-ui button[aria-pressed] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+
+  /* Sur iPhone, un champ de moins de 16 px fait zoomer la page. */
+  .admin-ui input[type="search"] {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-ui .animate-pulse {
+    animation: none;
+  }
+}
