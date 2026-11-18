@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-import { parrainagesFictifs } from "@/lib/admin/donnees-fictives";
-import TableauParrainages from "./TableauParrainages";
-
-export default function DashboardAdmin() {
-  const parrainages = parrainagesFictifs;
-=======
 import { Suspense } from "react";
 import { chargerParrainages } from "@/lib/admin/donnees-supabase";
 import BoutonExportCsv from "./BoutonExportCsv";
@@ -30,7 +23,6 @@ function SqueletteDashboard() {
 async function ContenuDashboard() {
   const parrainages = await chargerParrainages();
 
->>>>>>> feature/frontend-admin
   const total = parrainages.length;
   const signes = parrainages.filter((p) => p.statut === "signe").length;
   const enAttente = parrainages.filter((p) => p.statut === "en_attente").length;
@@ -46,17 +38,6 @@ async function ContenuDashboard() {
   ];
 
   return (
-<<<<<<< HEAD
-    <main className="mx-auto w-full max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">Tableau de bord administrateur</h1>
-      <p className="mt-2 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
-        Données fictives : ce tableau n&apos;est pas encore relié à la base de données.
-      </p>
-
-      <section className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-5">
-        {cartes.map((c) => (
-          <div key={c.titre} className="rounded-lg border border-black/10 p-4">
-=======
     <>
       <div className="mt-4 flex justify-end">
         <BoutonExportCsv parrainages={parrainages} />
@@ -65,7 +46,6 @@ async function ContenuDashboard() {
       <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
         {cartes.map((c) => (
           <div key={c.titre} className="carte-stat">
->>>>>>> feature/frontend-admin
             <p className="text-sm text-zinc-500">{c.titre}</p>
             <p className="mt-1 text-2xl font-semibold">{c.valeur}</p>
           </div>
@@ -73,8 +53,6 @@ async function ContenuDashboard() {
       </section>
 
       <TableauParrainages parrainages={parrainages} />
-<<<<<<< HEAD
-=======
     </>
   );
 }
@@ -87,7 +65,6 @@ export default function DashboardAdmin() {
       <Suspense fallback={<SqueletteDashboard />}>
         <ContenuDashboard />
       </Suspense>
->>>>>>> feature/frontend-admin
     </main>
   );
 }
