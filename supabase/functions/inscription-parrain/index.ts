@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
   const genre = String(corps.genre ?? "");
   const nom = String(corps.nom ?? "").trim();
   const prenoms = String(corps.prenoms ?? "").trim();
+  const nomParrain = String(corps.nom_parrain ?? "").trim();
   const telephone = String(corps.telephone ?? "").trim();
   const chambre = String(corps.chambre ?? "").trim();
   const email = String(corps.email ?? "").trim().toLowerCase();
@@ -59,6 +60,7 @@ Deno.serve(async (req) => {
     !["parrain", "marraine"].includes(genre) ||
     !nom ||
     !prenoms ||
+    !nomParrain ||
     !emailValide.test(email) ||
     mdpConnexion.length < 6 ||
     mdpSignature.length < 8 ||
@@ -101,6 +103,7 @@ Deno.serve(async (req) => {
     p_genre: genre,
     p_nom: nom,
     p_prenom: prenoms,
+    p_nom_parrain: nomParrain,
     p_email: email,
     p_telephone: telephone,
     p_chambre: chambre,
@@ -112,7 +115,7 @@ Deno.serve(async (req) => {
     await admin.auth.admin.deleteUser(creation.user.id);
     const resultat = typeof code === "string" ? code : "erreur";
     console.error("Erreur inscrire_parrain:", erreurRpc, code);
-    return reponse(resultat, resultat === "email_existe" ? 409 : 400);
+    return reponse(resultat, (resultat === "email_existe" || resultat === "pseudo_existe") ? 409 : 400);
   }
 
   // 3. Envoyer l'e-mail « inscription reçue » (best-effort : n'empêche pas l'inscription).

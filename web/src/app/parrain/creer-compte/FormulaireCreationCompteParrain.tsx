@@ -16,6 +16,7 @@ export default function FormulaireCreationCompteParrain() {
   const [genre, setGenre] = useState("");
   const [nom, setNom] = useState("");
   const [prenoms, setPrenoms] = useState("");
+  const [nomParrain, setNomParrain] = useState("");
   const [telephone, setTelephone] = useState("");
   const [chambre, setChambre] = useState("");
   const [email, setEmail] = useState("");
@@ -52,6 +53,8 @@ export default function FormulaireCreationCompteParrain() {
     if (!genre) e.genre = "Choisissez parrain ou marraine.";
     if (!nom.trim()) e.nom = "Le nom est obligatoire.";
     if (!prenoms.trim()) e.prenoms = "Les prénoms sont obligatoires.";
+    if (!nomParrain.trim()) e.nomParrain = "Le pseudo est obligatoire.";
+    else if (nomParrain.trim().length < 3) e.nomParrain = "Au moins 3 caractères.";
     if (!telephone.trim()) e.telephone = "Le numéro de téléphone est obligatoire.";
     if (!chambre.trim()) e.chambre = "Le numéro de chambre est obligatoire.";
     if (!email.trim()) e.email = "L'adresse e-mail est obligatoire.";
@@ -93,6 +96,7 @@ export default function FormulaireCreationCompteParrain() {
             genre,
             nom: nom.trim(),
             prenoms: prenoms.trim(),
+            nom_parrain: nomParrain.trim(),
             telephone: telephone.trim(),
             chambre: chambre.trim(),
             email: email.trim().toLowerCase(),
@@ -107,6 +111,7 @@ export default function FormulaireCreationCompteParrain() {
 
       const messages: Record<string, string> = {
         email_existe: "Un compte existe déjà avec cette adresse e-mail.",
+        pseudo_existe: "Ce pseudo est déjà pris, choisissez-en un autre.",
         donnees_invalides: "Les informations saisies sont invalides.",
         erreur: "Une erreur est survenue. Réessayez plus tard.",
       };
@@ -172,6 +177,7 @@ export default function FormulaireCreationCompteParrain() {
         <legend className="text-sm font-semibold text-titre">Vos informations</legend>
         <ChampTexte id="nom" label="Nom" value={nom} onChange={maj(setNom, "nom")} autoComplete="family-name" disabled={chargement} erreur={erreurs.nom} />
         <ChampTexte id="prenoms" label="Prénoms" value={prenoms} onChange={maj(setPrenoms, "prenoms")} autoComplete="given-name" disabled={chargement} erreur={erreurs.prenoms} />
+        <ChampTexte id="nomParrain" label="Pseudo" value={nomParrain} onChange={maj(setNomParrain, "nomParrain")} disabled={chargement} erreur={erreurs.nomParrain} aide="C'est le nom que verront vos filleuls — votre vrai nom reste masqué." />
         <ChampTexte id="telephone" label="Numéro de téléphone" type="tel" value={telephone} onChange={maj(setTelephone, "telephone")} autoComplete="tel" disabled={chargement} erreur={erreurs.telephone} />
         <ChampTexte id="chambre" label="Numéro de chambre" value={chambre} onChange={maj(setChambre, "chambre")} disabled={chargement} erreur={erreurs.chambre} />
         <ChampTexte id="email" label="Adresse e-mail" type="email" value={email} onChange={maj(setEmail, "email")} autoComplete="email" placeholder="nom@exemple.com" disabled={chargement} erreur={erreurs.email} />
@@ -267,10 +273,10 @@ function classeChamp(erreur?: string, extra = "") {
 
 // Champ texte réutilisable.
 function ChampTexte({
-  id, label, value, onChange, type = "text", autoComplete, placeholder, disabled, erreur,
+  id, label, value, onChange, type = "text", autoComplete, placeholder, disabled, erreur, aide,
 }: {
   id: string; label: string; value: string; onChange: (v: string) => void;
-  type?: string; autoComplete?: string; placeholder?: string; disabled?: boolean; erreur?: string;
+  type?: string; autoComplete?: string; placeholder?: string; disabled?: boolean; erreur?: string; aide?: string;
 }) {
   return (
     <div>
@@ -286,7 +292,11 @@ function ChampTexte({
         aria-invalid={!!erreur}
         className={classeChamp(erreur)}
       />
-      {erreur && <p className="mt-1 text-xs text-erreur">{erreur}</p>}
+      {erreur ? (
+        <p className="mt-1 text-xs text-erreur">{erreur}</p>
+      ) : (
+        aide && <p className="mt-1.5 text-xs leading-relaxed text-texte-doux">{aide}</p>
+      )}
     </div>
   );
 }
