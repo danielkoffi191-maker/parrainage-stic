@@ -1,4 +1,4 @@
-// web/src/app/layout.tsx : sans le bouton de thème global (le bouton est dans page.tsx)
+// web/src/app/layout.tsx : mise en page commune à tout le site
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -17,9 +17,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Favicon du site entier : le logo STIC
 export const metadata: Metadata = {
   title: "Parrainage STIC",
   description: "Plateforme de parrainage TS STIC — 25 INP / 26 INP",
+  icons: {
+    icon: "/logo-tic-nuit.png",
+    apple: "/logo-tic-nuit.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

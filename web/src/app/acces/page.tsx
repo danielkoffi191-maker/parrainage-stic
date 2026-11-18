@@ -1,13 +1,6 @@
 // web/src/app/acces/page.tsx : choix de l'espace, tient sur une seule page sans défilement
 import Image from "next/image";
 import Link from "next/link";
-import { Montserrat } from "next/font/google";
-
-const police = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
 
 const apparition = (delai: number) => ({
   animation: `apparition 0.8s ease-out ${delai}s both`,
@@ -41,7 +34,7 @@ function IconeParrain() {
 
 export default function PageAcces() {
   return (
-    <div className={`${police.className} flex h-dvh flex-col overflow-hidden bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
+    <div className={`font-sans flex h-dvh flex-col overflow-hidden bg-[#172A40] text-white selection:bg-[#F4C01F] selection:text-[#172A40]`}>
       <style>{ANIMATIONS}</style>
 
       {/* En-tête compact : logo à gauche, texte à gauche sous le logo */}
@@ -54,6 +47,7 @@ export default function PageAcces() {
               width={44}
               height={44}
               className="h-9 w-auto sm:h-10"
+              style={{ width: "auto" }}
               priority
             />
           </Link>
@@ -119,6 +113,16 @@ export default function PageAcces() {
           </div>
         </section>
       </main>
+
+      {/* Lien vers l'équipe, juste au-dessus du pied de page */}
+      <div className="shrink-0 px-4 pb-2 text-center text-xs">
+        <Link
+          href="/a-propos"
+          className="font-semibold text-[#F4C01F] underline underline-offset-4 transition hover:text-[#E0AD0F]"
+        >
+          Voir l'équipe des développeurs
+        </Link>
+      </div>
 
       {/* Pied de page compact */}
       <footer className="shrink-0 border-t border-white/10 px-4 py-3 text-center text-xs text-slate-400 sm:px-6">
