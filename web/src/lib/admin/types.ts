@@ -3,11 +3,7 @@ export type Statut = "en_attente" | "signe" | "revoque";
 
 export type Parrainage = {
   id: string;
-<<<<<<< HEAD
-  filleul: { prenom: string; nom: string };
-=======
   filleul: { prenom: string; nom: string; promotion: Promotion | null };
->>>>>>> feature/frontend-admin
   parrain: { prenom: string; nom: string };
   statut: Statut;
   date_creation: string;
@@ -43,8 +39,6 @@ export type ParrainAdmin = {
   genre: Genre;
   telephone: string | null;
   chambre: string | null;
-<<<<<<< HEAD
-=======
   valide?: boolean;
   parrainages: { statut: Statut }[];
 };
@@ -78,6 +72,5 @@ export type FilleulAdmin = {
   promotion: Promotion | null;
   email: string;
   telephone: string | null;
->>>>>>> feature/frontend-admin
   parrainages: { statut: Statut }[];
 };

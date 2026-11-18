@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-export default function PageSecurite() {
-  return (
-    <main className="mx-auto w-full max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">Securite</h1>
-      <p className="mt-2 text-sm text-zinc-500">Page à venir.</p>
-=======
 import { Suspense } from "react";
 import { chargerVerrous } from "@/lib/admin/securite-supabase";
 import TableauSecurite from "./TableauSecurite";
@@ -47,7 +40,6 @@ export default function PageSecurite() {
       <Suspense fallback={<SqueletteSecurite />}>
         <ContenuSecurite />
       </Suspense>
->>>>>>> feature/frontend-admin
     </main>
   );
 }

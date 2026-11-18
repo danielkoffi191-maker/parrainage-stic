@@ -1,15 +1,3 @@
-<<<<<<< HEAD
-import type { ReactNode } from "react";
-import NavigationAdmin from "./NavigationAdmin";
-
-export default function LayoutAdmin({ children }: { children: ReactNode }) {
-  return (
-    <div>
-      <header className="border-b border-black/10">
-        <NavigationAdmin />
-      </header>
-      {children}
-=======
 import "./admin.css";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
@@ -31,7 +19,6 @@ export default function LayoutAdmin({ children }: { children: ReactNode }) {
       >
         <GardeAdmin>{children}</GardeAdmin>
       </Suspense>
->>>>>>> feature/frontend-admin
     </div>
   );
 }

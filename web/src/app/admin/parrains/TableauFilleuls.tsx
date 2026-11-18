@@ -88,7 +88,7 @@ export default function TableauFilleuls({
                       {f.prenom} {f.nom}
                     </span>
                     <span className="ml-2 text-xs text-zinc-500">
-                      {f.promotion}
+                      {f.promotion ?? "—"}
                     </span>
                   </td>
                   <td className="py-2 pr-4">
