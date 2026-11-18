@@ -140,7 +140,14 @@ parrainage-stic/
 │       ├── 015_create_revoquer.sql
 │       ├── 016_create_filleuls_du_parrain.sql
 │       ├── 017_create_modifier_profil_parrain.sql
-│       └── 018_revoquer_avec_mot_de_passe.sql
+│       ├── 018_revoquer_avec_mot_de_passe.sql
+│       ├── 019_create_inscrire_parrain.sql
+│       ├── 020_reinitialiser_signature.sql
+│       ├── 021_changer_mdp_signature.sql
+│       ├── 022_securiser_parrains_public.sql
+│       ├── 023_ajouter_parrain.sql
+│       ├── 024_parrainages_automatiques.sql
+│       └── 025_corrections_et_optimisations.sql
 │
 └── web/
     ├── .gitignore
@@ -310,9 +317,15 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 |---|---|
 | `current_user_role()` | Récupérer le rôle de l'utilisateur. |
 | `ajouter_parrain()` | Ajouter un parrain ou une marraine. |
-| `signer()` | Traiter la validation d'une signature. |
+| `signer()` | Traiter la validation d'une signature (accepte aussi un parrainage révoqué depuis au moins une semaine, migration 024). |
 | `revoquer()` | Révoquer une signature après vérification du mot de passe de signature (migration 018). |
 | `modifier_profil_parrain()` | Permettre au parrain connecté de modifier son téléphone et sa chambre (migration 017). |
+| `changer_mdp_signature()` | Changer son mot de passe de signature en donnant l'ancien ; 3 échecs → blocage 24 h (migration 021). |
+| `valider_inscription()` | Valider un filleul ou un parrain (admin uniquement) ; crée ses parrainages en attente (migrations 024 et 025). |
+
+Déclencheurs (migration 024) : `inscription_filleul` crée le profil filleul non validé à l'inscription ; `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé.
+
+La vue `parrains_public` ne montre que les parrains **validés** et est en **lecture seule** (migrations 022 et 025) : toute nouvelle version doit garder ce filtre et refaire `REVOKE ALL` puis `GRANT SELECT`. Les politiques RLS appellent `(SELECT public.current_user_role())` une seule fois par requête (migration 025).
 | `reclamer_notifications()` | Récupérer les notifications à traiter. |
 
 Vue utilisée par l'espace parrain :
@@ -362,32 +375,28 @@ Vue utilisée par l'espace parrain :
 ## 8.1 Parcours général
 
 ```text
-INSCRIPTION DU FILLEUL
+INSCRIPTION DU FILLEUL            profil créé non validé
           |
           v
-VALIDATION DU COMPTE
+VALIDATION PAR L'ADMIN            /admin/inscriptions → valider_inscription()
           |
           v
-CONSULTATION DES PARRAINS
+EN ATTENTE CHEZ TOUS LES PARRAINS un parrainage en_attente par parrain / marraine validé
           |
           v
-DEMANDE DE PARRAINAGE
+SIGNATURE PHYSIQUE                fiche du parrain → « Signer » → notifier-signature → signe
           |
           v
-SUIVI DE LA RELATION
+NOTIFICATIONS                     e-mails au filleul, au parrain et aux admins
           |
           v
-PRÉSENCE PHYSIQUE DU PARRAIN
+RÉVOCATION (facultative)          tableau de bord parrain → revoque
           |
           v
-VALIDATION DE LA SIGNATURE
-          |
-          v
-ENREGISTREMENT EN BASE
-          |
-          v
-ENVOI DES NOTIFICATIONS
+NOUVELLE SIGNATURE                possible une semaine après la révocation
 ```
+
+Un filleul peut être signé par plusieurs parrains : chaque parrainage évolue séparément. Les administrateurs se connectent sur la page de connexion parrain (`/parrain/connexion`) et sont redirigés vers `/admin/dashboard`.
 
 ## 8.2 Signature physique
 
@@ -417,12 +426,9 @@ Un parrain peut révoquer une signature qui le concerne.
 Le changement d'état est :
 
 ```text
-signe
-  |
-  v
-revoque
+en_attente → signe → revoque → (une semaine plus tard) signe
 ```
-Une nouvelle demande est possible après le délai d'une semaine prévu par les règles métier.
+Le même parrain peut signer à nouveau **une semaine après la révocation** (contrôlé par `signer()`, migration 024). Avant ce délai, la signature renvoie `statut_invalide`.
 
 La révocation exige le **mot de passe de signature** du parrain. Les mêmes règles de blocage que la signature s'appliquent, avec les mêmes compteurs sur le parrainage :
 
@@ -648,7 +654,7 @@ Depuis la racine `parrainage-stic` :
 
 ```bash
 ./web/node_modules/.bin/supabase start       # démarre la base locale
-./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 018 + seed.sql
+./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 025 + seed.sql
 ```
 
 Studio local : http://127.0.0.1:54323
@@ -667,10 +673,15 @@ Pour revenir à la base de l'équipe, remettre ses valeurs puis **redémarrer `n
 | Compte | Rôle | Détail |
 |---|---|---|
 | `parrain@test.com` | parrain | mot de passe de signature : `signature1234` |
-| `aya@test.com` | filleule | parrainage signé |
-| `ismael@test.com` | filleul | parrainage en attente |
-| `marie@test.com` | filleule | parrainage révoqué |
-| `admin@test.com` | administrateur | — |
+| `marraine@test.com` | marraine | mot de passe de signature : `signature1234` |
+| `admin@test.com` | administrateur | se connecte sur `/parrain/connexion` |
+| `aya@test.com` | filleule | signé avec le parrain |
+| `marie@test.com` | filleule | révoqué il y a 3 jours (nouvelle signature impossible) |
+| `yao@test.com` | filleul | révoqué il y a 8 jours (peut être signé à nouveau) |
+| `ismael@test.com`, `fatou@test.com`, `awa@test.com` | filleuls | en attente |
+| `nouveau@test.com` | filleul | non validé, à valider dans `/admin/inscriptions` |
+
+Chaque filleul validé est aussi « en attente » chez la marraine.
 
 **Fonctions Edge en local** (nécessaires pour la révocation et les e-mails) :
 
@@ -732,7 +743,7 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Organisation Git simplifiée avec une seule branche : `main`.
 - Synchronisation de la branche locale `main` avec `origin/main`.
 - Base de données PostgreSQL.
-- Migrations 001 à 018.
+- Migrations 001 à 025 (021 à 025 : à valider par Koffi).
 - Tables et relations principales.
 - Activation de la RLS.
 - Politiques d'accès.
@@ -750,8 +761,11 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Page commune « En attente de validation ».
 - E-mail de signature au parrain avec le lien « Ce n'était pas moi ».
 - Base de données locale (Docker) avec données de test (`seed.sql`).
+- Textes parrain / marraine selon le genre ; changement et oubli du mot de passe de signature dans « Mon profil ».
+- Parcours complet : inscription filleul → validation admin → en attente chez tous les parrains → signature → révocation → nouvelle signature après une semaine.
+- Vue `parrains_public` en lecture seule (faille d'écriture corrigée, migration 022).
 
-Les interfaces métier et leur intégration complète restent à développer et à valider.
+Reste à faire : refus d'une inscription par l'admin (encore simulé), formulaire « nouveau mot de passe » filleul (fichier provisoire), lien de l'e-mail `reinitialiser-signature` à construire avec `SITE_URL`.
 
 Le développement est centralisé sur la branche `main`, qui constitue l'unique branche locale et distante du dépôt.
 
