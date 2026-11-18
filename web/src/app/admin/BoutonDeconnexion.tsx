@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/clients";
 
 export default function BoutonDeconnexion({
@@ -8,13 +7,12 @@ export default function BoutonDeconnexion({
 }: {
   surFondSombre?: boolean;
 }) {
-  const router = useRouter();
-
   async function seDeconnecter() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/connexion-admin");
-    router.refresh();
+    // Les administrateurs se connectent sur la page de connexion parrain.
+    // Rechargement complet : efface les données gardées en mémoire par le site.
+    window.location.replace("/parrain/connexion");
   }
 
   return (

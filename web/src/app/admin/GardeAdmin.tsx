@@ -20,7 +20,7 @@ export default async function GardeAdmin({
 
   // Personne n'est connecté : retour à la page de connexion.
   if (!claims) {
-    redirect("/connexion-admin");
+    redirect("/parrain/connexion");
   }
 
   const { data: profil } = await supabase
