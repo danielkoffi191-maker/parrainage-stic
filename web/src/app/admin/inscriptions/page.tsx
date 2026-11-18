@@ -27,14 +27,14 @@ async function ContenuInscriptions() {
 export default function PageInscriptions() {
   return (
     <main className="mx-auto w-full max-w-5xl p-6">
-      <h1 className="text-2xl font-semibold">Inscriptions des filleuls</h1>
+      <h1 className="text-2xl font-semibold">Inscriptions en attente</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Validez ou refusez les filleuls qui viennent de s&apos;inscrire.
+        Validez ou refusez les filleuls inscrits et les parrains / marraines qui ont créé leur compte.
       </p>
       <p className="mt-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
-        La liste vient de la base de données, mais les boutons « Valider » et
-        « Refuser » sont encore une simulation : ils ne modifient pas la base
-        (fonction SQL à venir).
+        « Valider » enregistre la validation : un filleul est placé « en attente »
+        chez chaque parrain et marraine, et un parrain reçoit chaque filleul validé en attente. « Refuser » est encore une simulation :
+        il ne modifie pas la base.
       </p>
 
       <Suspense fallback={<SqueletteInscriptions />}>

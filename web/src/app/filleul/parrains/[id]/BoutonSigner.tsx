@@ -5,8 +5,13 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
 
 const MESSAGES: Record<string, string> = {
-  mdp_invalide: "Mot de passe de signature incorrect.",
+  mdp_invalide: "Mot de passe de signature incorrect. Après 3 erreurs, la signature est bloquée 24 h.",
   bloque: "Trop d'échecs : ce parrainage est verrouillé. Contactez l'administrateur.",
+  statut_invalide:
+    "Ce parrainage ne peut pas être signé : il est déjà signé, ou il a été révoqué il y a moins d'une semaine.",
+  acces_refuse: "Votre compte n'est pas autorisé à faire signer ce parrainage.",
+  erreur_configuration: "Ce parrain n'a pas encore de mot de passe de signature. Contactez l'administrateur.",
+  introuvable: "Aucun parrainage avec ce parrain. Votre compte est-il bien validé ?",
 };
 
 const classeChamp =
@@ -64,15 +69,45 @@ export function BoutonSigner({ parrainId }: { parrainId: string }) {
     const supabase = createClient();
 
     try {
-      // ⚠️ Nom de la fonction et des paramètres à confirmer avec Personne 1
-      const { data, error } = await supabase.rpc("signer", {
-        p_parrain_id: parrainId,
-        p_mot_de_passe: mdp,
+      // 1) Le parrainage entre ce filleul et ce parrain (créé « en attente »
+      //    à la validation du filleul, migration 024). La RLS ne renvoie que
+      //    les parrainages du filleul connecté.
+      const { data: parrainage } = await supabase
+        .from("parrainages")
+        .select("id")
+        .eq("parrain_id", parrainId)
+        .maybeSingle();
+
+      if (!parrainage) {
+        setErreur(MESSAGES.introuvable);
+        return;
+      }
+
+      // 2) Signature par la fonction Edge notifier-signature (appelle signer()).
+      const { data, error } = await supabase.functions.invoke("notifier-signature", {
+        body: { parrainage_id: parrainage.id, mdp_signature: mdp },
       });
 
-      if (error || (data && data.code && data.code !== "ok")) {
-        const code = data?.code ?? error?.message ?? "";
-        setErreur(MESSAGES[code] ?? "Une erreur est survenue. Réessayez dans un instant.");
+      let code: string | undefined = data?.code;
+      let statut: number | undefined;
+      let detail: string | undefined;
+      if (error) {
+        // Réponse 4xx / 5xx : le code est dans le corps de la réponse.
+        const reponse = (error as { context?: Response }).context;
+        statut = reponse?.status;
+        const corps = await reponse?.json?.().catch(() => null);
+        code = corps?.code;
+        detail = corps?.message ?? error.message;
+      }
+
+      if (code !== "ok") {
+        console.error("Signature refusée :", { statut, code, detail });
+        setErreur(
+          MESSAGES[code ?? ""] ??
+            (statut === 401
+              ? "Votre session a expiré. Déconnectez-vous puis reconnectez-vous, et réessayez."
+              : `La signature a échoué (${statut ?? "réseau"}${code ? ` · ${code}` : ""}). Réessayez dans un instant.`),
+        );
         return;
       }
 

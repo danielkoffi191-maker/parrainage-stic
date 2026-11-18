@@ -3,15 +3,15 @@
 -- Ne jamais exécuter ce fichier sur la base de l'équipe.
 --
 -- Comptes créés (mot de passe de connexion : test1234) :
---   parrain@test.com  -> parrain validé, mot de passe de SIGNATURE : signature1234
+--   parrain@test.com  -> parrain validé,  mot de passe de SIGNATURE : signature1234
 --   marraine@test.com -> marraine validée, mot de passe de SIGNATURE : signature1234
---   aya@test.com      -> filleule, parrainage SIGNÉ
---   ismael@test.com   -> filleul, parrainage EN ATTENTE
---   marie@test.com    -> filleule, parrainage RÉVOQUÉ
 --   admin@test.com    -> administrateur validé
---   fatou@test.com    -> filleule, parrainage EN ATTENTE (pour tester la signature)
---   yao@test.com      -> filleul,  parrainage EN ATTENTE (pour tester la signature)
---   awa@test.com      -> filleule, parrainage EN ATTENTE (pour tester la signature)
+--   Filleuls validés (en attente avec chaque parrain / marraine, sauf) :
+--     aya@test.com    -> SIGNÉ avec Hassan
+--     marie@test.com  -> RÉVOQUÉ avec Hassan il y a 3 jours (nouvelle signature impossible avant 1 semaine)
+--     yao@test.com    -> RÉVOQUÉ avec Hassan il y a 8 jours (peut être signé à nouveau)
+--     ismael@test.com, fatou@test.com, awa@test.com -> en attente
+--   nouveau@test.com  -> filleul NON validé (à valider dans /admin/inscriptions)
 
 DO $$
 DECLARE
@@ -24,6 +24,7 @@ DECLARE
   v_f4      UUID := '20000000-0000-4000-8000-000000000004';
   v_f5      UUID := '20000000-0000-4000-8000-000000000005';
   v_f6      UUID := '20000000-0000-4000-8000-000000000006';
+  v_f7      UUID := '20000000-0000-4000-8000-000000000007';
   u RECORD;
 BEGIN
   -- Comptes de connexion (Supabase Auth)
@@ -36,7 +37,8 @@ BEGIN
       (v_f3,      'marie@test.com'),
       (v_f4,      'fatou@test.com'),
       (v_f5,      'yao@test.com'),
-      (v_f6,      'awa@test.com')) AS t(id, email)
+      (v_f6,      'awa@test.com'),
+      (v_f7,      'nouveau@test.com')) AS t(id, email)
   LOOP
     INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password,
       email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -61,19 +63,23 @@ BEGIN
     (v_f3,      'N''GUESSAN','Marie',  'marie@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f4,      'DIALLO',    'Fatou',  'fatou@test.com',   NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
     (v_f5,      'KONAN',     'Yao',    'yao@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
-    (v_f6,      'BAMBA',     'Awa',    'awa@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE);
+    (v_f6,      'BAMBA',     'Awa',    'awa@test.com',     NULL, NULL,  'filleul', '26 INP', NULL,      TRUE),
+    (v_f7,      'N''DRI',    'Koffi',  'nouveau@test.com', NULL, NULL,  'filleul', '26 INP', NULL,      FALSE);
 
   -- Mot de passe de signature du parrain (haché comme en production)
   INSERT INTO public.secrets_parrains (parrain_id, mdp_signature_hache)
   VALUES (v_parrain,  extensions.crypt('signature1234', extensions.gen_salt('bf'))),
          (v_marraine, extensions.crypt('signature1234', extensions.gen_salt('bf')));
 
-  -- Parrainages : un signé, un en attente, un révoqué
+  -- Parrainages : la migration 024 crée automatiquement un parrainage « en_attente »
+  -- entre chaque filleul validé et chaque parrain / marraine validé.
+  -- On fixe ensuite quelques statuts pour les tests (avec Hassan).
   INSERT INTO public.parrainages (filleul_id, parrain_id, statut, date_signature, date_revocation) VALUES
-    (v_f1, v_parrain, 'signe',      now() - interval '2 days', NULL),
-    (v_f2, v_parrain, 'en_attente', NULL, NULL),
-    (v_f3, v_parrain, 'revoque',    now() - interval '5 days', now() - interval '3 days'),
-    (v_f4, v_parrain, 'en_attente', NULL, NULL),
-    (v_f5, v_parrain, 'en_attente', NULL, NULL),
-    (v_f6, v_parrain, 'en_attente', NULL, NULL);
+    (v_f1, v_parrain, 'signe',   now() - interval '2 days',  NULL),
+    (v_f3, v_parrain, 'revoque', now() - interval '5 days',  now() - interval '3 days'),
+    (v_f5, v_parrain, 'revoque', now() - interval '10 days', now() - interval '8 days')
+  ON CONFLICT (filleul_id, parrain_id) DO UPDATE
+    SET statut = EXCLUDED.statut,
+        date_signature = EXCLUDED.date_signature,
+        date_revocation = EXCLUDED.date_revocation;
 END $$;

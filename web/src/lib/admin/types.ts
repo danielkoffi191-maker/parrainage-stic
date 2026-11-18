@@ -53,6 +53,10 @@ export type FilleulInscrit = {
   telephone: string | null;
   promotion: Promotion | null;
   date_creation: string;
+  /** Compte en attente : filleul (inscription) ou parrain / marraine (« Créer un compte »). */
+  role?: "filleul" | "parrain";
+  /** Pour un parrain : « parrain » ou « marraine ». */
+  genre?: string | null;
 };
 
 export type ParrainageVerrouille = {

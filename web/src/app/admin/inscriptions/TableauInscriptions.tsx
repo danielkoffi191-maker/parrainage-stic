@@ -1,9 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/clients";
 import type { FilleulInscrit } from "@/lib/admin/types";
 
 type Decision = "valide" | "refuse";
+
+/** Codes renvoyés par la fonction SQL valider_inscription (migration 024). */
+const MESSAGES_VALIDATION: Record<string, string> = {
+  acces_refuse: "Action réservée aux administrateurs validés.",
+  introuvable: "Ce filleul n'existe plus.",
+  deja_valide: "Ce filleul est déjà validé.",
+};
+
+function libelleRole(f: FilleulInscrit): string {
+  if (f.role === "parrain") return f.genre === "marraine" ? "Marraine" : "Parrain";
+  return "Filleul";
+}
 
 function formaterDate(iso: string) {
   return new Date(iso).toLocaleString("fr-FR", {
@@ -19,9 +32,44 @@ export default function TableauInscriptions({
   inscrits: FilleulInscrit[];
 }) {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [enCours, setEnCours] = useState<string | null>(null);
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
 
-  function decider(id: string, decision: Decision) {
-    setDecisions((actuel) => ({ ...actuel, [id]: decision }));
+  async function decider(id: string, decision: Decision) {
+    setErreurs((e) => {
+      const copie = { ...e };
+      delete copie[id];
+      return copie;
+    });
+
+    if (decision === "refuse") {
+      // Refus : encore une simulation (aucune règle métier définie).
+      setDecisions((actuel) => ({ ...actuel, [id]: decision }));
+      return;
+    }
+
+    // Validation réelle : le filleul passe « validé » et un parrainage
+    // « en attente » est créé avec chaque parrain / marraine.
+    setEnCours(id);
+    try {
+      const { data, error } = await createClient().rpc("valider_inscription", {
+        p_filleul_id: id,
+      });
+      if (error || (data !== "ok" && data !== "deja_valide")) {
+        setErreurs((e) => ({
+          ...e,
+          [id]: error
+            ? "La validation a échoué. Réessayez dans un instant."
+            : (MESSAGES_VALIDATION[data as string] ?? "La validation a échoué."),
+        }));
+        return;
+      }
+      setDecisions((actuel) => ({ ...actuel, [id]: "valide" }));
+    } catch {
+      setErreurs((e) => ({ ...e, [id]: "Impossible de joindre le serveur." }));
+    } finally {
+      setEnCours(null);
+    }
   }
 
   function annuler(id: string) {
@@ -61,7 +109,8 @@ export default function TableauInscriptions({
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-black/10">
-              <th className="py-2 pr-4">Filleul</th>
+              <th className="py-2 pr-4">Nom</th>
+              <th className="py-2 pr-4">Rôle</th>
               <th className="py-2 pr-4">Contact</th>
               <th className="py-2 pr-4">Promotion</th>
               <th className="py-2 pr-4">Inscrit le (UTC)</th>
@@ -75,6 +124,9 @@ export default function TableauInscriptions({
               return (
                 <tr key={f.id} className="border-b border-black/5">
                   <td className="py-2 pr-4 font-medium">{nomComplet}</td>
+                  <td className="py-2 pr-4">
+                    <span className="badge">{libelleRole(f)}</span>
+                  </td>
                   <td className="py-2 pr-4">
                     <div>{f.email}</div>
                     <div className="text-xs text-zinc-500">
@@ -90,11 +142,12 @@ export default function TableauInscriptions({
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => decider(f.id, "valide")}
+                          onClick={() => void decider(f.id, "valide")}
+                          disabled={enCours === f.id}
                           aria-label={`Valider ${nomComplet}`}
                           className="btn btn-petit btn-primaire"
                         >
-                          Valider
+                          {enCours === f.id ? "Validation…" : "Valider"}
                         </button>
                         <button
                           type="button"
@@ -114,15 +167,23 @@ export default function TableauInscriptions({
                         >
                           {decision === "valide" ? "Validé" : "Refusé"}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => annuler(f.id)}
-                          aria-label={`Annuler la décision pour ${nomComplet}`}
-                          className="btn btn-petit btn-secondaire"
-                        >
-                          Annuler
-                        </button>
+                        {/* Une validation est enregistrée en base : pas d'annulation ici. */}
+                        {decision === "refuse" && (
+                          <button
+                            type="button"
+                            onClick={() => annuler(f.id)}
+                            aria-label={`Annuler la décision pour ${nomComplet}`}
+                            className="btn btn-petit btn-secondaire"
+                          >
+                            Annuler
+                          </button>
+                        )}
                       </div>
+                    )}
+                    {erreurs[f.id] && (
+                      <p role="alert" className="mt-1 text-xs text-red-700">
+                        {erreurs[f.id]}
+                      </p>
                     )}
                   </td>
                 </tr>

@@ -10,6 +10,8 @@ type LigneInscrit = {
   telephone: string | null;
   promotion: string | null;
   date_creation: string;
+  role: string;
+  genre: string | null;
 };
 
 function versPromotion(valeur: string | null): Promotion | null {
@@ -24,8 +26,10 @@ export async function chargerInscriptions(): Promise<FilleulInscrit[]> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, prenom, nom, email, telephone, promotion, date_creation")
-    .eq("role", "filleul")
+    .select("id, prenom, nom, email, telephone, promotion, date_creation, role, genre")
+    // Filleuls inscrits et parrains / marraines créés par « Créer un compte » :
+    // tous deux sont validés par valider_inscription() (migration 025).
+    .in("role", ["filleul", "parrain"])
     .eq("valide", false)
     .order("date_creation", { ascending: true });
 
@@ -43,5 +47,7 @@ export async function chargerInscriptions(): Promise<FilleulInscrit[]> {
     telephone: l.telephone,
     promotion: versPromotion(l.promotion),
     date_creation: l.date_creation,
+    role: l.role === "parrain" ? "parrain" : "filleul",
+    genre: l.genre,
   }));
 }

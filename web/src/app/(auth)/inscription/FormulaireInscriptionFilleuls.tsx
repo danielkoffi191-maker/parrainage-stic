@@ -87,25 +87,23 @@ export default function FormulaireInscription() {
     try {
       const email = valeurs.email.trim().toLowerCase();
 
+      // Le profil filleul (non validé) est créé côté base par le déclencheur
+      // « inscription_filleul » (migration 024) à partir de ces métadonnées :
+      // aucune écriture directe dans la table profiles depuis le site.
       const { data, error } = await supabase.auth.signUp({
         email,
         password: valeurs.motDePasse,
+        options: {
+          data: {
+            inscription: "filleul",
+            nom: valeurs.nom.trim(),
+            prenom: valeurs.prenom.trim(),
+            telephone: valeurs.telephone.trim(),
+          },
+        },
       });
       if (error || !data.user) {
         setErreur(messageErreur(error?.message ?? ""));
-        return;
-      }
-
-      const { error: erreurProfil } = await supabase.from("profiles").insert({
-        id: data.user.id,
-        nom: valeurs.nom.trim(),
-        prenom: valeurs.prenom.trim(),
-        email,
-        telephone: valeurs.telephone.trim(),
-        role: "filleul",
-      });
-      if (erreurProfil) {
-        setErreur(messageErreur(erreurProfil.message));
         return;
       }
 
