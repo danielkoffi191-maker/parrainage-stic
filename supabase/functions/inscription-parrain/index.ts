@@ -65,6 +65,8 @@ Deno.serve(async (req) => {
     mdpConnexion.length < 6 ||
     mdpSignature.length < 8 ||
     !alphaNum.test(mdpSignature) ||
+    !/[A-Za-z]/.test(mdpSignature) ||
+    !/[0-9]/.test(mdpSignature) ||
     mdpSignature === mdpConnexion
   ) {
     return reponse("donnees_invalides", 400);
@@ -115,7 +117,7 @@ Deno.serve(async (req) => {
     await admin.auth.admin.deleteUser(creation.user.id);
     const resultat = typeof code === "string" ? code : "erreur";
     console.error("Erreur inscrire_parrain:", erreurRpc, code);
-    return reponse(resultat, (resultat === "email_existe" || resultat === "pseudo_existe") ? 409 : 400);
+    return reponse(resultat, (resultat === "email_existe" || resultat === "pseudo_existe" || resultat === "nom_existe") ? 409 : 400);
   }
 
   // 3. Envoyer l'e-mail « inscription reçue » (best-effort : n'empêche pas l'inscription).

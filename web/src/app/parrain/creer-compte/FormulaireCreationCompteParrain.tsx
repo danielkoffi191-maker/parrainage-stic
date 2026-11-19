@@ -67,6 +67,8 @@ export default function FormulaireCreationCompteParrain() {
     if (!mdpSignature) e.mdpSignature = "Le mot de passe de signature est obligatoire.";
     else if (mdpSignature.length < 8 || !alphaNum.test(mdpSignature))
       e.mdpSignature = "Au moins 8 caractères, lettres et chiffres uniquement.";
+    else if (!/[A-Za-z]/.test(mdpSignature) || !/[0-9]/.test(mdpSignature))
+      e.mdpSignature = "Doit contenir au moins une lettre et un chiffre.";
     else if (mdpSignature === mdpConnexion)
       e.mdpSignature = "Doit être différent du mot de passe de connexion.";
     if (mdpSignature2 !== mdpSignature) e.mdpSignature2 = "Ne correspond pas au mot de passe de signature.";
@@ -112,6 +114,7 @@ export default function FormulaireCreationCompteParrain() {
       const messages: Record<string, string> = {
         email_existe: "Un compte existe déjà avec cette adresse e-mail.",
         pseudo_existe: "Ce pseudo est déjà pris, choisissez-en un autre.",
+        nom_existe: "Un parrain avec ce nom et ce prénom existe déjà.",
         donnees_invalides: "Les informations saisies sont invalides.",
         erreur: "Une erreur est survenue. Réessayez plus tard.",
       };
@@ -177,7 +180,7 @@ export default function FormulaireCreationCompteParrain() {
         <legend className="text-sm font-semibold text-titre">Vos informations</legend>
         <ChampTexte id="nom" label="Nom" value={nom} onChange={maj(setNom, "nom")} autoComplete="family-name" disabled={chargement} erreur={erreurs.nom} />
         <ChampTexte id="prenoms" label="Prénoms" value={prenoms} onChange={maj(setPrenoms, "prenoms")} autoComplete="given-name" disabled={chargement} erreur={erreurs.prenoms} />
-        <ChampTexte id="nomParrain" label="Pseudo" value={nomParrain} onChange={maj(setNomParrain, "nomParrain")} disabled={chargement} erreur={erreurs.nomParrain} aide="C'est le nom que verront vos filleuls — votre vrai nom reste masqué." />
+        <ChampTexte id="nomParrain" label="Pseudo" value={nomParrain} onChange={maj(setNomParrain, "nomParrain")} disabled={chargement} erreur={erreurs.nomParrain} aide="C'est le nom que verront vos filleuls, votre vrai nom reste masqué." />
         <ChampTexte id="telephone" label="Numéro de téléphone" type="tel" value={telephone} onChange={maj(setTelephone, "telephone")} autoComplete="tel" disabled={chargement} erreur={erreurs.telephone} />
         <ChampTexte id="chambre" label="Numéro de chambre" value={chambre} onChange={maj(setChambre, "chambre")} disabled={chargement} erreur={erreurs.chambre} />
         <ChampTexte id="email" label="Adresse e-mail" type="email" value={email} onChange={maj(setEmail, "email")} autoComplete="email" placeholder="nom@exemple.com" disabled={chargement} erreur={erreurs.email} />
@@ -198,7 +201,7 @@ export default function FormulaireCreationCompteParrain() {
 
         <ChampMotDePasse id="mdpConnexion" label="Mot de passe de connexion" value={mdpConnexion} onChange={maj(setMdpConnexion, "mdpConnexion")} disabled={chargement} erreur={erreurs.mdpConnexion} aide="Au moins 6 caractères. Tous les caractères sont autorisés." />
         <ChampMotDePasse id="mdpConnexion2" label="Confirmer le mot de passe de connexion" value={mdpConnexion2} onChange={maj(setMdpConnexion2, "mdpConnexion2")} disabled={chargement} erreur={erreurs.mdpConnexion2} />
-        <ChampMotDePasse id="mdpSignature" label="Mot de passe de signature" value={mdpSignature} onChange={maj(setMdpSignature, "mdpSignature")} disabled={chargement} erreur={erreurs.mdpSignature} aide="Au moins 8 caractères, lettres et chiffres uniquement, différent du mot de passe de connexion." />
+        <ChampMotDePasse id="mdpSignature" label="Mot de passe de signature" value={mdpSignature} onChange={maj(setMdpSignature, "mdpSignature")} disabled={chargement} erreur={erreurs.mdpSignature} aide="Au moins 8 caractères, avec au moins une lettre et un chiffre, différent du mot de passe de connexion." />
         <ChampMotDePasse id="mdpSignature2" label="Confirmer le mot de passe de signature" value={mdpSignature2} onChange={maj(setMdpSignature2, "mdpSignature2")} disabled={chargement} erreur={erreurs.mdpSignature2} />
       </fieldset>
 
