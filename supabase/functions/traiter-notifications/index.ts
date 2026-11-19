@@ -15,6 +15,7 @@ type Profile = {
   id: string;
   nom: string;
   prenom: string;
+  nom_parrain: string | null;
   email: string;
   chambre: string | null;
   telephone: string | null;
@@ -197,6 +198,9 @@ function creerEmail(
 ) {
   const filleulNom = escapeHtml(nomComplet(filleul));
   const parrainNom = escapeHtml(nomComplet(parrain));
+  // Vers le filleul, on affiche le pseudo (nom_parrain) + le genre, pas le vrai nom.
+  const genreParrain = parrain.genre === "marraine" ? "Marraine" : "Parrain";
+  const pseudoParrain = parrain.nom_parrain ?? nomComplet(parrain);
   const dateSignature = parrainage.date_signature
     ? escapeHtml(formaterDate(parrainage.date_signature))
     : "";
@@ -239,15 +243,15 @@ function creerEmail(
           "ou contactez l'administration de la plateforme.",
     };
   } else if (notification.destinataire_role === "filleul") {
-    subject = `Votre parrainage avec ${nomComplet(parrain)} est signé`;
+    subject = `Votre parrainage avec ${genreParrain} ${pseudoParrain} est signé`;
     contenu = {
       titre: "Parrainage signé",
       paragraphes: [
         `Bonjour ${escapeHtml(filleul.prenom)},`,
-        `La signature de votre parrainage avec <strong>${parrainNom}</strong> a bien été enregistrée.`,
+        `La signature de votre parrainage avec <strong>${genreParrain} ${escapeHtml(pseudoParrain)}</strong> a bien été enregistrée.`,
       ],
       infos: [
-        [parrain.genre === "marraine" ? "Marraine" : "Parrain", parrainNom],
+        [genreParrain, escapeHtml(pseudoParrain)],
         ...(dateSignature ? [["Signé le", dateSignature]] as [string, string][] : []),
       ],
     };
@@ -379,7 +383,7 @@ export default {
             await ctx.supabaseAdmin
               .from("profiles")
               .select(
-                "id, nom, prenom, email, chambre, telephone, promotion, genre, role, valide",
+                "id, nom, prenom, nom_parrain, email, chambre, telephone, promotion, genre, role, valide",
               )
               .in("id", [
                 pairing.filleul_id,
