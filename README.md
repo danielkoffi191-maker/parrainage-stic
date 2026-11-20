@@ -147,7 +147,10 @@ parrainage-stic/
 │       ├── 022_securiser_parrains_public.sql
 │       ├── 023_ajouter_parrain.sql
 │       ├── 024_parrainages_automatiques.sql
-│       └── 025_corrections_et_optimisations.sql
+│       ├── 025_corrections_et_optimisations.sql
+│       ├── 026_inscription_nom_parrain.sql
+│       ├── 027_unicite_nom_prenom_parrain.sql
+│       └── 028_modifier_pseudo_parrain.sql
 │
 └── web/
     ├── .gitignore
@@ -321,6 +324,7 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 | `revoquer()` | Révoquer une signature après vérification du mot de passe de signature (migration 018). |
 | `modifier_profil_parrain()` | Permettre au parrain connecté de modifier son téléphone et sa chambre (migration 017). |
 | `changer_mdp_signature()` | Changer son mot de passe de signature en donnant l'ancien ; 3 échecs → blocage 24 h (migration 021). |
+| `modifier_pseudo_parrain()` | Le parrain connecté choisit ou modifie son pseudo, 3 à 30 caractères, unique (migration 028, onglet « Mon profil »). |
 | `valider_inscription()` | Valider un filleul ou un parrain (admin uniquement) ; crée ses parrainages en attente (migrations 024 et 025). |
 
 Déclencheurs (migration 024) : `inscription_filleul` crée le profil filleul non validé à l'inscription ; `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé.
@@ -654,7 +658,7 @@ Depuis la racine `parrainage-stic` :
 
 ```bash
 ./web/node_modules/.bin/supabase start       # démarre la base locale
-./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 025 + seed.sql
+./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 028 + seed.sql
 ```
 
 Studio local : http://127.0.0.1:54323
@@ -743,7 +747,7 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Organisation Git simplifiée avec une seule branche : `main`.
 - Synchronisation de la branche locale `main` avec `origin/main`.
 - Base de données PostgreSQL.
-- Migrations 001 à 025 (021 à 025 : à valider par Koffi).
+- Migrations 001 à 028 (001 à 027 appliquées sur la base de l'équipe ; 028 à valider par Koffi).
 - Tables et relations principales.
 - Activation de la RLS.
 - Politiques d'accès.
