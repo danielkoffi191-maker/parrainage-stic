@@ -99,10 +99,10 @@ type Contenu = {
 
 /** Gabarit HTML commun à tous les e-mails (compatible Gmail, Outlook, téléphones). */
 function gabaritHtml(contenu: Contenu, site: string | null): string {
-  const enTete = site
-    ? `<img src="${escapeHtml(site)}/logo-tic-nuit.png" width="140" alt="TIC Technicien"
-           style="display:block;width:140px;height:auto;border:0">`
-    : `<span style="font-size:22px;font-weight:bold;color:#ffffff">TIC</span>`;
+  // Logo héberge sur Supabase Storage (toujours disponible, independant de l'URL du site).
+  const enTete =
+    `<img src="https://sgoefbqqutwdgxrjmzmd.supabase.co/storage/v1/object/public/logos/logo-tic-nuit.png" width="140" alt="Parrainage TS STIC"
+           style="display:block;width:140px;height:auto;border:0">`;
 
   const infos = contenu.infos.length
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
