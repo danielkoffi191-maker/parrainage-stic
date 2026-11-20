@@ -16,8 +16,8 @@ type Props = {
 
 /** Messages affichés selon le code renvoyé par la fonction Edge "revoquer-signature". */
 const MESSAGES: Record<string, string> = {
-  mdp_invalide: "Mot de passe de signature incorrect. Attention : après 3 erreurs, la révocation est bloquée 24 h.",
-  bloque: "Trop de tentatives incorrectes : la révocation de ce parrainage est bloquée. Réessayez plus tard ou contactez l'administrateur.",
+  mdp_invalide: "Mot de passe de signature incorrect. Attention : après 3 erreurs, ce parrainage est bloqué jusqu'au déblocage par un administrateur.",
+  bloque: "Trop de tentatives incorrectes : ce parrainage est bloqué. Seul un administrateur peut le débloquer.",
   statut_invalide: "Ce parrainage n'est plus signé : il ne peut pas être révoqué.",
   erreur_configuration: "Aucun mot de passe de signature n'est configuré pour votre compte. Contactez l'administrateur.",
 };

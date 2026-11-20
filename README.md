@@ -150,7 +150,8 @@ parrainage-stic/
 │       ├── 025_corrections_et_optimisations.sql
 │       ├── 026_inscription_nom_parrain.sql
 │       ├── 027_unicite_nom_prenom_parrain.sql
-│       └── 028_modifier_pseudo_parrain.sql
+│       ├── 028_modifier_pseudo_parrain.sql
+│       └── 029_blocage_journal_deblocage_admin.sql
 │
 └── web/
     ├── .gitignore
@@ -325,6 +326,7 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 | `modifier_profil_parrain()` | Permettre au parrain connecté de modifier son téléphone et sa chambre (migration 017). |
 | `changer_mdp_signature()` | Changer son mot de passe de signature en donnant l'ancien ; 3 échecs → blocage 24 h (migration 021). |
 | `modifier_pseudo_parrain()` | Le parrain connecté choisit ou modifie son pseudo, 3 à 30 caractères, unique (migration 028, onglet « Mon profil »). |
+| `debloquer_parrainage()` | Débloquer un parrainage bloqué (admin uniquement) ; inscrit `deblocage` au journal (migration 029). |
 | `valider_inscription()` | Valider un filleul ou un parrain (admin uniquement) ; crée ses parrainages en attente (migrations 024 et 025). |
 
 Déclencheurs (migration 024) : `inscription_filleul` crée le profil filleul non validé à l'inscription ; `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé.
@@ -365,7 +367,7 @@ Vue utilisée par l'espace parrain :
 |---|---|
 | `ok` | Signature révoquée. |
 | `mdp_invalide` | Mot de passe de signature incorrect. |
-| `bloque` | Trop de tentatives : révocation bloquée (24 h ou définitivement). |
+| `bloque` | Trop de tentatives : parrainage bloqué jusqu'au déblocage par un admin. |
 | `statut_invalide` | Le parrainage n'est pas signé. |
 | `acces_refuse` | Le parrainage n'appartient pas au parrain connecté. |
 | `erreur_configuration` | Aucun mot de passe de signature n'est configuré pour ce parrain. |
@@ -417,11 +419,12 @@ Le backend :
 
 ## 8.3 Gestion des échecs
 
-Les règles de sécurité prévues sont :
+Règles (migration 029), communes à la signature et à la révocation d'un même parrainage :
 
-- Trois échecs consécutifs : verrouillage temporaire de 24 heures.
-- Cinq échecs cumulés : verrouillage permanent.
-- Déverrouillage administratif selon les règles définies.
+- Trois mots de passe de signature faux d'affilée, ou cinq au total : le parrainage est **bloqué**.
+- Il le reste **jusqu'au déblocage par un administrateur** (back-office → Sécurité → « Débloquer », fonction `debloquer_parrainage()`). Plus de déblocage automatique.
+- Journal : « mdp_invalide » à chaque erreur, puis « bloque » **une seule fois**, au moment du blocage. Pendant le blocage, les nouveaux essais renvoient « bloque » sans rien ajouter au journal. Le déblocage y est inscrit (action `deblocage`).
+- Le déblocage remet à zéro les échecs consécutifs ; les échecs cumulés sont gardés.
 
 ## 8.4 Révocation
 
@@ -436,9 +439,8 @@ Le même parrain peut signer à nouveau **une semaine après la révocation** (c
 
 La révocation exige le **mot de passe de signature** du parrain. Les mêmes règles de blocage que la signature s'appliquent, avec les mêmes compteurs sur le parrainage :
 
-- trois échecs consécutifs : révocation bloquée pendant 24 heures ;
-- cinq échecs cumulés : blocage définitif ;
-- chaque tentative est enregistrée dans `journal_signatures`.
+- mêmes blocages que la signature (voir 8.3) : bloqué jusqu'au déblocage par un admin ;
+- le blocage n'est inscrit qu'une fois dans `journal_signatures`.
 
 ## 8.5 Espace parrain (interface)
 
@@ -658,7 +660,7 @@ Depuis la racine `parrainage-stic` :
 
 ```bash
 ./web/node_modules/.bin/supabase start       # démarre la base locale
-./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 028 + seed.sql
+./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 029 + seed.sql
 ```
 
 Studio local : http://127.0.0.1:54323
@@ -747,7 +749,7 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Organisation Git simplifiée avec une seule branche : `main`.
 - Synchronisation de la branche locale `main` avec `origin/main`.
 - Base de données PostgreSQL.
-- Migrations 001 à 028 (001 à 027 appliquées sur la base de l'équipe ; 028 à valider par Koffi).
+- Migrations 001 à 029 (001 à 027 appliquées sur la base de l'équipe ; 028 et 029 à valider par Koffi).
 - Tables et relations principales.
 - Activation de la RLS.
 - Politiques d'accès.

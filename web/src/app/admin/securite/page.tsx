@@ -29,12 +29,13 @@ export default function PageSecurite() {
     <main className="mx-auto w-full max-w-5xl p-6">
       <h1 className="text-2xl font-semibold">Sécurité des signatures</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Parrainages verrouillés après des mots de passe de signature erronés.
-        Un déblocage manuel remet les compteurs d&apos;échecs à zéro.
+        Parrainages verrouillés après des mots de passe de signature erronés
+        (3 d&apos;affilée ou 5 au total). Ils restent bloqués jusqu&apos;au déblocage
+        ici, qui remet à zéro les échecs consécutifs et s&apos;inscrit dans le journal.
       </p>
       <p className="mt-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">
-        La liste vient de la base de données, mais le bouton « Débloquer » est
-        encore une simulation : il ne modifie pas la base (fonction SQL à venir).
+        Pendant le blocage, les nouveaux essais de signature ou de révocation ne
+        sont plus inscrits dans le journal : le blocage n&apos;y figure qu&apos;une fois.
       </p>
 
       <Suspense fallback={<SqueletteSecurite />}>

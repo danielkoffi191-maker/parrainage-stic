@@ -8,12 +8,14 @@ const libellesAction: Record<ActionJournal, string> = {
   signature: "Signature",
   revocation: "Révocation",
   tentative_echouee: "Tentative échouée",
+  deblocage: "Déblocage (admin)",
 };
 
 const couleursAction: Record<ActionJournal, string> = {
   signature: "bg-green-100 text-green-800",
   revocation: "bg-red-100 text-red-800",
   tentative_echouee: "bg-amber-100 text-amber-800",
+  deblocage: "bg-sky-100 text-sky-800",
 };
 
 type Filtre = "toutes" | ActionJournal;
@@ -23,6 +25,7 @@ const filtres: { valeur: Filtre; libelle: string }[] = [
   { valeur: "signature", libelle: "Signatures" },
   { valeur: "revocation", libelle: "Révocations" },
   { valeur: "tentative_echouee", libelle: "Tentatives échouées" },
+  { valeur: "deblocage", libelle: "Déblocages" },
 ];
 
 function formaterDate(iso: string) {
