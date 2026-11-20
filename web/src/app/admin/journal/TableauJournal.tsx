@@ -82,7 +82,6 @@ export default function TableauJournal({
               <th className="py-2 pr-4">Parrain</th>
               <th className="py-2 pr-4">Action</th>
               <th className="py-2 pr-4">Résultat</th>
-              <th className="py-2">Adresse IP</th>
             </tr>
           </thead>
           <tbody>
@@ -111,9 +110,6 @@ export default function TableauJournal({
                   title={decrireCodeRetour(e.code_retour).explication}
                 >
                   {decrireCodeRetour(e.code_retour).libelle}
-                </td>
-                <td className="py-2 font-mono text-xs">
-                  {e.adresse_ip ?? "—"}
                 </td>
               </tr>
             ))}

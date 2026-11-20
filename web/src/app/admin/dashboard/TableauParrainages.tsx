@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Parrainage, Promotion, Statut } from "@/lib/admin/types";
+import BoutonExportCsv from "./BoutonExportCsv";
 
 const libelles: Record<Statut, string> = {
   en_attente: "En attente",
@@ -61,6 +62,14 @@ export default function TableauParrainages({
       ? parPromotion
       : parPromotion.filter((p) => p.statut === filtre);
 
+  // Partie du nom du fichier exporté qui rappelle les filtres actifs.
+  const suffixeNom = [
+    promotion === "toutes" ? null : promotion.replace(" ", "-"),
+    filtre === "tous" ? null : filtre.replace("_", "-"),
+  ]
+    .filter(Boolean)
+    .join("-");
+
   return (
     <section className="mt-8">
       <div className="flex flex-wrap gap-2">
@@ -81,7 +90,7 @@ export default function TableauParrainages({
         ))}
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {filtres.map((f) => (
           <button
             key={f.valeur}
@@ -97,6 +106,10 @@ export default function TableauParrainages({
             {f.libelle} ({compter(f.valeur)})
           </button>
         ))}
+
+        <div className="ml-auto">
+          <BoutonExportCsv parrainages={affiches} suffixeNom={suffixeNom} />
+        </div>
       </div>
 
       <div className="mt-4 max-h-[28rem] overflow-auto overscroll-contain rounded-lg">
