@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
-import FormulaireNouveauMotDePasseFilleul from "./FormulaireNouveauMotDePasseFilleul";
+import FormulaireNouveauMotDePasse from "./FormulaireNouveauMotDePasse";
 
 export const metadata: Metadata = {
   title: "Nouveau mot de passe | Parrainage STIC",
 };
 
-export default function PageNouveauMotDePasseFilleul() {
+export default function PageNouveauMotDePasse() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center bg-fond px-4 pb-10 pt-16 sm:py-16">
       <div className="w-full max-w-md">
@@ -18,11 +18,12 @@ export default function PageNouveauMotDePasseFilleul() {
           <h1 className="text-2xl font-bold text-titre sm:text-3xl">
             Nouveau mot de passe
           </h1>
+
           <p className="mt-1 text-sm text-texte-doux">
             Choisissez votre nouveau mot de passe de connexion.
           </p>
 
-          <FormulaireNouveauMotDePasseFilleul />
+          <FormulaireNouveauMotDePasse />
         </section>
       </div>
     </main>

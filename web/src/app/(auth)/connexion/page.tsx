@@ -20,9 +20,8 @@ export default function PageConnexionFilleul() {
           <p className="mt-1 text-sm text-texte-doux">Espace filleul</p>
 
           <FormulaireConnexion />
-        </section>
 
-        <p className="mt-6 text-center text-sm text-texte-doux dark:text-white/70">
+          <p className="mt-6 text-center text-sm text-texte-doux dark:text-dark/70">
           Pas encore de compte ?{" "}
           <Link
             href="/inscription"
@@ -31,7 +30,7 @@ export default function PageConnexionFilleul() {
             S&apos;inscrire
           </Link>
         </p>
-        <p className="mt-2 text-center text-sm text-texte-doux dark:text-white/70">
+        <p className="mt-2 text-center text-sm text-texte-doux dark:text-dark/70">
           Vous êtes parrain ?{" "}
           <Link
             href="/parrain/connexion"
@@ -43,11 +42,14 @@ export default function PageConnexionFilleul() {
         <p className="mt-3 text-center text-sm">
           <Link
             href="/acces"
-            className="font-medium text-texte-doux underline decoration-bordure underline-offset-4 hover:text-titre dark:text-white/70 dark:hover:text-white"
+            className="font-medium text-texte-doux underline decoration-bordure underline-offset-4 hover:text-titre dark:text-dark/70 dark:hover:text-white"
           >
             Retour au choix de l&apos;espace
           </Link>
         </p>
+        </section>
+
+        
       </div>
     </main>
   );

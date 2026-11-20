@@ -18,14 +18,16 @@ export default function PageInscriptionFilleul() {
         <section className="rounded-2xl border border-bordure bg-carte p-6 shadow-sm sm:p-8">
           <h1 className="text-2xl font-bold text-titre sm:text-3xl">Créer un compte</h1>
           <p className="mt-1 text-sm text-texte-doux">
-            Espace filleul. Un administrateur validera votre compte avant votre première
+            Espace filleul. 
+            <br />
+            Un administrateur validera votre compte avant votre première
             connexion.
+            
           </p>
 
           <FormulaireInscription />
-        </section>
 
-        <p className="mt-6 text-center text-sm text-texte-doux dark:text-white/70">
+          <p className="mt-6 text-center text-sm text-texte-doux dark:text-dark/70">
           Déjà inscrit ?{" "}
           <Link
             href="/connexion"
@@ -34,6 +36,9 @@ export default function PageInscriptionFilleul() {
             Se connecter
           </Link>
         </p>
+        </section>
+
+        
       </div>
     </main>
   );
