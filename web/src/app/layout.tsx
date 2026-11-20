@@ -24,8 +24,8 @@ export const metadata: Metadata = {
   title: "Parrainage STIC",
   description: "Plateforme de parrainage TS STIC — 25 INP / 26 INP",
   icons: {
-    icon: "/logo-tic-nuit.png",
-    apple: "/logo-tic-nuit.png",
+    icon: "/logo-tic-jour.png",
+    apple: "/logo-tic-jour.png",
   },
 };
 
