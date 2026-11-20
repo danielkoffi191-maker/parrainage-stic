@@ -30,6 +30,9 @@ export default function PageConnexionFilleul() {
             S&apos;inscrire
           </Link>
         </p>
+        
+        </section>
+
         <p className="mt-2 text-center text-sm text-texte-doux dark:text-dark/70">
           Vous êtes parrain ?{" "}
           <Link
@@ -47,7 +50,6 @@ export default function PageConnexionFilleul() {
             Retour au choix de l&apos;espace
           </Link>
         </p>
-        </section>
 
         
       </div>
