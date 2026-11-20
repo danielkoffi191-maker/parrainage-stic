@@ -17,12 +17,17 @@ function formaterDate(iso: string | null) {
 
 export default function BoutonExportCsv({
   parrainages,
+  suffixeNom = "",
 }: {
   parrainages: Parrainage[];
+  suffixeNom?: string;
 }) {
+  const vide = parrainages.length === 0;
+
   function exporter() {
     const entetes = [
       "Filleul",
+      "Promotion",
       "Parrain",
       "Statut",
       "Date de création",
@@ -32,6 +37,7 @@ export default function BoutonExportCsv({
 
     const lignes = parrainages.map((p) => [
       `${p.filleul.prenom} ${p.filleul.nom}`,
+      p.filleul.promotion ?? "",
       `${p.parrain.prenom} ${p.parrain.nom}`,
       libelles[p.statut],
       formaterDate(p.date_creation),
@@ -40,19 +46,22 @@ export default function BoutonExportCsv({
     ]);
 
     const jour = new Date().toISOString().slice(0, 10);
-    telechargerCsv(
-      `parrainages-${jour}.csv`,
-      genererCsv([entetes, ...lignes]),
-    );
+    const nom = suffixeNom
+      ? `parrainages-${suffixeNom}-${jour}.csv`
+      : `parrainages-${jour}.csv`;
+
+    telechargerCsv(nom, genererCsv([entetes, ...lignes]));
   }
 
   return (
     <button
       type="button"
       onClick={exporter}
+      disabled={vide}
+      title={vide ? "Aucune ligne à exporter pour ces filtres" : undefined}
       className="btn btn-primaire"
     >
-      Exporter en CSV
+      Exporter en CSV ({parrainages.length})
     </button>
   );
 }

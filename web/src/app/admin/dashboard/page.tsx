@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { chargerParrainages } from "@/lib/admin/donnees-supabase";
-import BoutonExportCsv from "./BoutonExportCsv";
 import TableauParrainages from "./TableauParrainages";
 
 function SqueletteDashboard() {
@@ -39,10 +38,7 @@ async function ContenuDashboard() {
 
   return (
     <>
-      <div className="mt-4 flex justify-end">
-        <BoutonExportCsv parrainages={parrainages} />
-      </div>
-
+      
       <section className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
         {cartes.map((c) => (
           <div key={c.titre} className="carte-stat">
