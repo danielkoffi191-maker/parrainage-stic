@@ -198,9 +198,16 @@ function creerEmail(
 ) {
   const filleulNom = escapeHtml(nomComplet(filleul));
   const parrainNom = escapeHtml(nomComplet(parrain));
-  // Vers le filleul, on affiche le pseudo (nom_parrain) + le genre, pas le vrai nom.
+  // Vers le filleul, on affiche le pseudo (nom_parrain) + le genre, JAMAIS le vrai
+  // nom (principe du parrain mystère). Sans pseudo (parrain créé avant la
+  // migration 026 ou par ajouter_parrain), on écrit « votre parrain / marraine ».
   const genreParrain = parrain.genre === "marraine" ? "Marraine" : "Parrain";
-  const pseudoParrain = parrain.nom_parrain ?? nomComplet(parrain);
+  const pseudoParrain = parrain.nom_parrain?.trim() ?? "";
+  const parrainPourFilleul = pseudoParrain
+    ? `${genreParrain} ${pseudoParrain}`
+    : parrain.genre === "marraine"
+      ? "votre marraine"
+      : "votre parrain";
   const dateSignature = parrainage.date_signature
     ? escapeHtml(formaterDate(parrainage.date_signature))
     : "";
@@ -243,15 +250,15 @@ function creerEmail(
           "ou contactez l'administration de la plateforme.",
     };
   } else if (notification.destinataire_role === "filleul") {
-    subject = `Votre parrainage avec ${genreParrain} ${pseudoParrain} est signé`;
+    subject = `Votre parrainage avec ${parrainPourFilleul} est signé`;
     contenu = {
       titre: "Parrainage signé",
       paragraphes: [
         `Bonjour ${escapeHtml(filleul.prenom)},`,
-        `La signature de votre parrainage avec <strong>${genreParrain} ${escapeHtml(pseudoParrain)}</strong> a bien été enregistrée.`,
+        `La signature de votre parrainage avec <strong>${escapeHtml(parrainPourFilleul)}</strong> a bien été enregistrée.`,
       ],
       infos: [
-        [genreParrain, escapeHtml(pseudoParrain)],
+        [genreParrain, pseudoParrain ? escapeHtml(pseudoParrain) : "Pseudonyme non renseigné"],
         ...(dateSignature ? [["Signé le", dateSignature]] as [string, string][] : []),
       ],
     };
