@@ -21,10 +21,8 @@ function personne(valeur: Embed<Personne>): Personne {
 }
 
 export async function chargerVerrous(): Promise<ParrainageVerrouille[]> {
-  // La notion de « verrou encore actif » dépend de l'heure actuelle :
-  // on demande donc à Next.js de lire ces données à chaque requête.
+  // Données propres à chaque requête (session de l'admin).
   await connection();
-  const maintenant = new Date().toISOString();
 
   const supabase = await createClient();
 
@@ -41,7 +39,9 @@ export async function chargerVerrous(): Promise<ParrainageVerrouille[]> {
       parrain:profiles!parrainages_parrain_id_fkey(prenom, nom)
     `,
     )
-    .or(`bloque_definitivement.eq.true,bloque_jusqua.gt.${maintenant}`)
+    // Migration 029 : un parrainage bloqué le reste jusqu'au déblocage par un
+    // admin (bloque_jusqua ne sert plus qu'aux anciens blocages de 24 h).
+    .or("bloque_definitivement.eq.true,bloque_jusqua.not.is.null")
     .order("echecs_cumules", { ascending: false });
 
   if (error) {

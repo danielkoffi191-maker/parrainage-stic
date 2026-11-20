@@ -1,28 +1,30 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "@/lib/supabase/clients";
 import type { ParrainageVerrouille } from "@/lib/admin/types";
 
-type TypeVerrou = "temporaire" | "definitif";
-type Filtre = "tous" | TypeVerrou;
+// Migration 029 : un parrainage bloqué le reste jusqu'au déblocage par un admin.
+// La cause du blocage : 3 mots de passe faux d'affilée, ou 5 au total.
+type CauseVerrou = "consecutifs" | "cumules";
+type Filtre = "tous" | CauseVerrou;
 
 const filtres: { valeur: Filtre; libelle: string }[] = [
   { valeur: "tous", libelle: "Tous" },
-  { valeur: "temporaire", libelle: "Temporaires" },
-  { valeur: "definitif", libelle: "Définitifs" },
+  { valeur: "consecutifs", libelle: "3 échecs d'affilée" },
+  { valeur: "cumules", libelle: "5 échecs au total" },
 ];
 
-function typeVerrou(p: ParrainageVerrouille): TypeVerrou {
-  return p.bloque_definitivement ? "definitif" : "temporaire";
+function causeVerrou(p: ParrainageVerrouille): CauseVerrou {
+  return p.echecs_cumules >= 5 ? "cumules" : "consecutifs";
 }
 
-function formaterDate(iso: string) {
-  return new Date(iso).toLocaleString("fr-FR", {
-    timeZone: "UTC",
-    dateStyle: "short",
-    timeStyle: "short",
-  });
-}
+/** Codes renvoyés par la fonction SQL debloquer_parrainage (migration 029). */
+const MESSAGES_DEBLOCAGE: Record<string, string> = {
+  acces_refuse: "Action réservée aux administrateurs validés.",
+  introuvable: "Ce parrainage n'existe plus.",
+  non_bloque: "Ce parrainage n'est plus bloqué.",
+};
 
 export default function TableauSecurite({
   verrous,
@@ -33,36 +35,55 @@ export default function TableauSecurite({
   const [aConfirmer, setAConfirmer] = useState<string | null>(null);
   const [debloques, setDebloques] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState<string | null>(null);
 
   const actifs = verrous.filter((p) => !debloques.includes(p.id));
 
   function compter(f: Filtre) {
     return f === "tous"
       ? actifs.length
-      : actifs.filter((p) => typeVerrou(p) === f).length;
+      : actifs.filter((p) => causeVerrou(p) === f).length;
   }
 
-  function debloquer(p: ParrainageVerrouille) {
-    setDebloques((actuel) => [...actuel, p.id]);
-    setAConfirmer(null);
-    setMessage(
-      `Le parrainage de ${p.filleul.prenom} ${p.filleul.nom} avec ${p.parrain.prenom} ${p.parrain.nom} a été débloqué (simulation).`,
-    );
+  async function debloquer(p: ParrainageVerrouille) {
+    setMessage(null);
+    setErreur(null);
+    setEnCours(p.id);
+    try {
+      // Fonction SQL réservée aux admins : lève le blocage, remet les échecs
+      // consécutifs à zéro et inscrit « deblocage » dans le journal.
+      const { data, error } = await createClient().rpc("debloquer_parrainage", {
+        p_parrainage_id: p.id,
+      });
+      if (error || (data !== "ok" && data !== "non_bloque")) {
+        setErreur(
+          error
+            ? "Le déblocage a échoué. Réessayez dans un instant."
+            : (MESSAGES_DEBLOCAGE[data as string] ?? "Le déblocage a échoué."),
+        );
+        return;
+      }
+      setDebloques((actuel) => [...actuel, p.id]);
+      setAConfirmer(null);
+      setMessage(
+        `Le parrainage de ${p.filleul.prenom} ${p.filleul.nom} avec ${p.parrain.prenom} ${p.parrain.nom} a été débloqué.`,
+      );
+    } catch {
+      setErreur("Impossible de joindre le serveur.");
+    } finally {
+      setEnCours(null);
+    }
   }
 
   const affiches = actifs
-    .filter((p) => filtre === "tous" || typeVerrou(p) === filtre)
-    .sort((a, b) => {
-      if (a.bloque_definitivement !== b.bloque_definitivement) {
-        return a.bloque_definitivement ? -1 : 1;
-      }
-      return b.echecs_cumules - a.echecs_cumules;
-    });
+    .filter((p) => filtre === "tous" || causeVerrou(p) === filtre)
+    .sort((a, b) => b.echecs_cumules - a.echecs_cumules);
 
   const cartes = [
     { titre: "Verrouillés", valeur: compter("tous") },
-    { titre: "Temporaires (24 h)", valeur: compter("temporaire") },
-    { titre: "Définitifs", valeur: compter("definitif") },
+    { titre: "3 échecs d'affilée", valeur: compter("consecutifs") },
+    { titre: "5 échecs au total", valeur: compter("cumules") },
   ];
 
   return (
@@ -82,6 +103,11 @@ export default function TableauSecurite({
           className="mt-6 rounded bg-green-50 px-3 py-2 text-sm text-green-800"
         >
           {message}
+        </p>
+      )}
+      {erreur && (
+        <p role="alert" className="mt-6 rounded bg-red-50 px-3 py-2 text-sm text-red-800">
+          {erreur}
         </p>
       )}
 
@@ -131,25 +157,23 @@ export default function TableauSecurite({
                     </div>
                   </td>
                   <td className="py-2 pr-4">
-                    {p.bloque_definitivement ? (
-                      <span className="badge badge-danger">Définitif</span>
-                    ) : (
-                      <span className="badge badge-attente">
-                        Jusqu&apos;au{" "}
-                        {p.bloque_jusqua ? formaterDate(p.bloque_jusqua) : "—"}{" "}
-                        (UTC)
-                      </span>
-                    )}
+                    <span className="badge badge-danger">
+                      Bloqué jusqu&apos;au déblocage
+                    </span>
+                    <div className="mt-1 text-xs text-zinc-500">
+                      {causeVerrou(p) === "cumules" ? "5 échecs au total" : "3 échecs d'affilée"}
+                    </div>
                   </td>
                   <td className="py-2">
                     {aConfirmer === p.id ? (
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => debloquer(p)}
+                          onClick={() => void debloquer(p)}
+                          disabled={enCours === p.id}
                           className="btn btn-petit btn-primaire"
                         >
-                          Confirmer
+                          {enCours === p.id ? "Déblocage…" : "Confirmer"}
                         </button>
                         <button
                           type="button"

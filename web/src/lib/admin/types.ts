@@ -11,7 +11,8 @@ export type Parrainage = {
   date_revocation: string | null;
 };
 
-export type ActionJournal = "tentative_echouee" | "signature" | "revocation";
+// « deblocage » : parrainage débloqué par un admin (migration 029).
+export type ActionJournal = "tentative_echouee" | "signature" | "revocation" | "deblocage";
 
 export type CodeRetour =
   | "ok"

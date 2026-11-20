@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
 import SectionMdpSignature from "./SectionMdpSignature";
+import SectionPseudo from "./SectionPseudo";
 import { messageAccesRefuse, motsGenre } from "./genre";
 
 export type ProfilComplet = {
@@ -155,12 +156,18 @@ export default function OngletProfil({ profil, onEnregistre }: Props) {
           <ChampLecture libelle="Prénom" valeur={profil.prenom} />
           <ChampLecture libelle="E-mail" valeur={profil.email} />
           <ChampLecture libelle="Rôle" valeur={motsGenre(profil.genre).Role} />
-          <ChampLecture libelle="Pseudonyme" valeur={profil.nom_parrain || "Non renseigné"} />
         </dl>
         <p className="mt-4 text-xs text-texte-doux">
           Pour corriger ces informations, contactez l&apos;administrateur.
         </p>
       </section>
+
+      {/* Pseudo visible par les filleuls (modifiable) */}
+      <SectionPseudo
+        pseudoActuel={profil.nom_parrain}
+        genre={profil.genre}
+        onEnregistre={onEnregistre}
+      />
 
       {/* Coordonnées modifiables */}
       <section className="rounded-2xl border border-bordure bg-carte p-4 shadow-sm sm:p-6">

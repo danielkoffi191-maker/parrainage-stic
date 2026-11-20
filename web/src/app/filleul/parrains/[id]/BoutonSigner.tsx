@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
 
 const MESSAGES: Record<string, string> = {
-  mdp_invalide: "Mot de passe de signature incorrect. Après 3 erreurs, la signature est bloquée 24 h.",
-  bloque: "Trop d'échecs : ce parrainage est verrouillé. Contactez l'administrateur.",
+  mdp_invalide: "Mot de passe de signature incorrect. Après 3 erreurs, ce parrainage est bloqué jusqu'au déblocage par un administrateur.",
+  bloque: "Trop d'échecs : ce parrainage est bloqué. Seul un administrateur peut le débloquer.",
   statut_invalide:
     "Ce parrainage ne peut pas être signé : il est déjà signé, ou il a été révoqué il y a moins d'une semaine.",
   acces_refuse: "Votre compte n'est pas autorisé à faire signer ce parrainage.",

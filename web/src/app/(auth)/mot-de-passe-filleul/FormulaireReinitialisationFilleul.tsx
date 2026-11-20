@@ -9,7 +9,7 @@ const CLASSE_CHAMP =
   "placeholder:text-texte-doux/70 outline-none transition " +
   "focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40 disabled:opacity-60";
 
-export default function FormulaireReinitialisationFilleul() {
+export default function FormulaireReinitialisation() {
   const [email, setEmail] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
@@ -31,10 +31,11 @@ export default function FormulaireReinitialisationFilleul() {
 
     try {
       const supabase = createClient();
+
       const { error } = await supabase.auth.resetPasswordForEmail(
         emailNormalise,
         {
-          redirectTo: `${window.location.origin}/nouveau-mot-de-passe-filleul`,
+         redirectTo: `${window.location.origin}/nouveau-mot-de-passe`,
         }
       );
 
@@ -45,7 +46,7 @@ export default function FormulaireReinitialisationFilleul() {
       setEnvoye(true);
     } catch {
       setErreur(
-        "Impossible d’envoyer le lien. Vérifiez votre connexion et réessayez."
+        "Impossible d’envoyer le lien. Vérifiez votre connexion internet et réessayez."
       );
     } finally {
       setChargement(false);
@@ -62,16 +63,18 @@ export default function FormulaireReinitialisationFilleul() {
         <p className="text-base font-semibold text-titre">E-mail envoyé.</p>
 
         <p className="mt-2 text-sm leading-relaxed text-texte-doux">
-          Si un compte filleul est associé à cette adresse, un lien de
-          réinitialisation vient de vous être envoyé. Vérifiez aussi vos
-          courriers indésirables.
+
+          Si un compte parrain ou marraine est associé à cette adresse, un lien
+          pour choisir un nouveau mot de passe de connexion vient de vous être
+          envoyé. Vérifiez aussi vos courriers indésirables.
+
         </p>
 
         <Link
-          href="/connexion"
+          href="/parrain/connexion"
           className="mt-6 inline-block text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
-          Retour à la connexion filleul
+          Retour à la connexion parrain
         </Link>
       </div>
     );
@@ -105,6 +108,12 @@ export default function FormulaireReinitialisationFilleul() {
           required
           className={CLASSE_CHAMP}
         />
+
+        <p className="mt-2 text-xs leading-relaxed text-texte-doux">
+          Vous recevrez un lien pour choisir un nouveau mot de passe de
+          connexion. Le mot de passe de signature se gère depuis l’onglet « Mon
+          profil ».
+        </p>
       </div>
 
       <button
@@ -117,10 +126,10 @@ export default function FormulaireReinitialisationFilleul() {
 
       <p className="text-center text-sm text-texte-doux">
         <Link
-          href="/connexion"
+          href="/parrain/connexion"
           className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
-          Retour à la connexion filleul
+          Retour à la connexion parrain
         </Link>
       </p>
     </form>
