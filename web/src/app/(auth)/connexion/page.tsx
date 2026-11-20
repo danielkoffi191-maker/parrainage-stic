@@ -33,14 +33,13 @@ export default function PageConnexionFilleul() {
         
         </section>
 
-        <p className="mt-2 text-center text-sm text-texte-doux dark:text-dark/70">
+        <p className="mt-2 text-center text-sm text-texte-doux dark:text-white/70">
           Vous êtes parrain ?{" "}
           <Link
             href="/parrain/connexion"
             className="font-semibold text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol dark:text-accent"
           >
-            Connexion parrain
-          </Link>
+            Connexion parrain  </Link>
         </p>
         <p className="mt-3 text-center text-sm">
           <Link
