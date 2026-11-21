@@ -7,6 +7,13 @@ import type { FilleulInscrit } from "@/lib/admin/types";
 type Decision = "valide" | "refuse";
 
 /** Codes renvoyés par la fonction SQL valider_inscription (migration 024). */
+/** Codes renvoyés par la fonction Edge refuser-inscription. */
+const MESSAGES_REFUS: Record<string, string> = {
+  acces_refuse: "Action réservée aux administrateurs validés.",
+  introuvable: "Ce compte n'existe plus.",
+  deja_valide: "Ce compte est déjà validé : il ne peut plus être refusé.",
+};
+
 const MESSAGES_VALIDATION: Record<string, string> = {
   acces_refuse: "Action réservée aux administrateurs validés.",
   introuvable: "Ce filleul n'existe plus.",
@@ -43,8 +50,46 @@ export default function TableauInscriptions({
     });
 
     if (decision === "refuse") {
-      // Refus : encore une simulation (aucune règle métier définie).
-      setDecisions((actuel) => ({ ...actuel, [id]: decision }));
+      // Refus définitif : e-mail « inscription non retenue » puis suppression
+      // du compte, par la fonction Edge refuser-inscription.
+      const personne = inscrits.find((f) => f.id === id);
+      const nom = personne ? `${personne.prenom} ${personne.nom}` : "cette personne";
+      if (
+        !window.confirm(
+          `Refuser l'inscription de ${nom} ?\n\nUn e-mail lui sera envoyé et son compte sera supprimé. Cette action est définitive.`,
+        )
+      ) {
+        return;
+      }
+      setEnCours(id);
+      try {
+        const { data, error } = await createClient().functions.invoke("refuser-inscription", {
+          body: { profil_id: id },
+        });
+        let code: string | undefined = data?.code;
+        if (error) {
+          const corps = await (error as { context?: Response }).context?.json().catch(() => null);
+          code = corps?.code;
+        }
+        if (code !== "ok") {
+          setErreurs((e) => ({
+            ...e,
+            [id]: MESSAGES_REFUS[code ?? ""] ?? "Le refus a échoué. Réessayez dans un instant.",
+          }));
+          return;
+        }
+        if (data?.email_envoye === false) {
+          setErreurs((e) => ({
+            ...e,
+            [id]: "Compte supprimé, mais l'e-mail de refus n'a pas pu être envoyé.",
+          }));
+        }
+        setDecisions((actuel) => ({ ...actuel, [id]: "refuse" }));
+      } catch {
+        setErreurs((e) => ({ ...e, [id]: "Impossible de joindre le serveur." }));
+      } finally {
+        setEnCours(null);
+      }
       return;
     }
 
@@ -70,14 +115,6 @@ export default function TableauInscriptions({
     } finally {
       setEnCours(null);
     }
-  }
-
-  function annuler(id: string) {
-    setDecisions((actuel) => {
-      const copie = { ...actuel };
-      delete copie[id];
-      return copie;
-    });
   }
 
   const nbValides = Object.values(decisions).filter((d) => d === "valide").length;
@@ -151,7 +188,8 @@ export default function TableauInscriptions({
                         </button>
                         <button
                           type="button"
-                          onClick={() => decider(f.id, "refuse")}
+                          onClick={() => void decider(f.id, "refuse")}
+                          disabled={enCours === f.id}
                           aria-label={`Refuser ${nomComplet}`}
                           className="btn btn-petit btn-danger"
                         >
@@ -167,17 +205,7 @@ export default function TableauInscriptions({
                         >
                           {decision === "valide" ? "Validé" : "Refusé"}
                         </span>
-                        {/* Une validation est enregistrée en base : pas d'annulation ici. */}
-                        {decision === "refuse" && (
-                          <button
-                            type="button"
-                            onClick={() => annuler(f.id)}
-                            aria-label={`Annuler la décision pour ${nomComplet}`}
-                            className="btn btn-petit btn-secondaire"
-                          >
-                            Annuler
-                          </button>
-                        )}
+                        {/* Validation et refus sont enregistrés en base : pas d'annulation ici. */}
                       </div>
                     )}
                     {erreurs[f.id] && (

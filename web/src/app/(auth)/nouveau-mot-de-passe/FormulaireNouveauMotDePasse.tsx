@@ -24,7 +24,7 @@ const CONFIG_ROLE: Record<
 > = {
   parrain: {
     connexion: "/parrain/connexion",
-    oubli: "parrain/mot-de-passe-signature",
+    oubli: "/parrain/mot-de-passe-signature",
     libelle: "parrain",
   },
   filleul: {

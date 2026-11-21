@@ -35,7 +35,7 @@ export default function FormulaireReinitialisation() {
       const { error } = await supabase.auth.resetPasswordForEmail(
         emailNormalise,
         {
-         redirectTo: `${window.location.origin}/nouveau-mot-de-passe`,
+         redirectTo: `${window.location.origin}/nouveau-mot-de-passe?role=filleul`,
         }
       );
 
@@ -64,17 +64,18 @@ export default function FormulaireReinitialisation() {
 
         <p className="mt-2 text-sm leading-relaxed text-texte-doux">
 
-          Si un compte parrain ou marraine est associé à cette adresse, un lien
-          pour choisir un nouveau mot de passe de connexion vient de vous être
-          envoyé. Vérifiez aussi vos courriers indésirables.
+          Si un compte filleul est associé à cette adresse, un lien pour choisir
+          un nouveau mot de passe de connexion vient de vous être envoyé.
+          Ouvrez-le sur cet appareil, dans ce navigateur. Vérifiez aussi vos
+          courriers indésirables.
 
         </p>
 
         <Link
-          href="/parrain/connexion"
+          href="/connexion"
           className="mt-6 inline-block text-sm font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
-          Retour à la connexion parrain
+          Retour à la connexion
         </Link>
       </div>
     );
@@ -111,8 +112,7 @@ export default function FormulaireReinitialisation() {
 
         <p className="mt-2 text-xs leading-relaxed text-texte-doux">
           Vous recevrez un lien pour choisir un nouveau mot de passe de
-          connexion. Le mot de passe de signature se gère depuis l’onglet « Mon
-          profil ».
+          connexion.
         </p>
       </div>
 
@@ -126,10 +126,10 @@ export default function FormulaireReinitialisation() {
 
       <p className="text-center text-sm text-texte-doux">
         <Link
-          href="/parrain/connexion"
+          href="/connexion"
           className="font-medium text-titre underline decoration-accent decoration-2 underline-offset-4 hover:decoration-accent-survol"
         >
-          Retour à la connexion parrain
+          Retour à la connexion
         </Link>
       </p>
     </form>

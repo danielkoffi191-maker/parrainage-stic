@@ -250,6 +250,12 @@ otp_expiry = 3600
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
 
+# E-mail « mot de passe oublié » (même maquette que les e-mails de la plateforme).
+# En ligne : copier le contenu du fichier dans Authentication → Emails → Reset Password.
+[auth.email.template.recovery]
+subject = "Réinitialisation de votre mot de passe"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true
@@ -448,6 +454,12 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/revoquer-signature/deno.json"
 entrypoint = "./functions/revoquer-signature/index.ts"
+
+[functions.refuser-inscription]
+enabled = true
+verify_jwt = true
+import_map = "./functions/refuser-inscription/deno.json"
+entrypoint = "./functions/refuser-inscription/index.ts"
 
 [functions.inscription-parrain]
 enabled = true

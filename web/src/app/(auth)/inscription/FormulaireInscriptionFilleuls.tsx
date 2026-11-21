@@ -94,6 +94,9 @@ export default function FormulaireInscription() {
         email,
         password: valeurs.motDePasse,
         options: {
+          // Lien du mail de confirmation d'adresse : retour sur la connexion filleul
+          // (l'adresse doit figurer dans les « Redirect URLs » de Supabase).
+          emailRedirectTo: `${window.location.origin}/connexion`,
           data: {
             inscription: "filleul",
             nom: valeurs.nom.trim(),

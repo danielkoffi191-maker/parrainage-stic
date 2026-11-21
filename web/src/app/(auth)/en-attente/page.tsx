@@ -25,8 +25,10 @@ export default function PageEnAttenteFilleul() {
             votre compte avant que vous puissiez accéder à votre tableau de bord.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-texte-doux">
-            Revenez vous connecter un peu plus tard pour vérifier l&apos;état de votre
-            compte.
+            Si vous venez de vous inscrire, confirmez d&apos;abord votre adresse en
+            cliquant sur le lien reçu par e-mail (pensez aux courriers indésirables).
+            Revenez ensuite vous connecter un peu plus tard pour vérifier l&apos;état
+            de votre compte.
           </p>
 
           <Link
