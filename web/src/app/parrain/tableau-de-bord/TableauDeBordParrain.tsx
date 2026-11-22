@@ -347,30 +347,6 @@ export default function TableauDeBordParrain() {
           </div>
         )}
 
-        {/* Statistiques */}
-            <section
-              aria-label="Statistiques"
-              className="mt-6 grid grid-cols-3 gap-3 sm:gap-4"
-            >
-              {(["en_attente", "signe", "revoque"] as Statut[]).map((s) => (
-                <div
-                  key={s}
-                  className="rounded-xl border border-bordure bg-carte p-3 shadow-sm sm:p-5"
-                >
-                  <p className="text-2xl font-bold text-titre sm:text-4xl">
-                    {compte(s)}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-texte-doux sm:text-sm">
-                    {s === "en_attente"
-                      ? "En attente"
-                      : s === "signe"
-                        ? "Signés"
-                        : "Révoqués"}
-                  </p>
-                </div>
-              ))}
-            </section>
-
             {/* Cercle de statistiques + mini graphe */}
             <div className="mt-6">
               <CercleStatistiques
