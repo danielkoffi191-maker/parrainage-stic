@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/clients";
+import ChampMdpSignature from "@/components/ChampMdpSignature";
 
 const MESSAGES: Record<string, string> = {
   mdp_invalide: "Mot de passe de signature incorrect. Après 3 erreurs, ce parrainage est bloqué jusqu'au déblocage par un administrateur.",
@@ -163,16 +164,13 @@ export function BoutonSigner({ parrainId }: { parrainId: string }) {
                 Mot de passe de signature
               </label>
               <p className="text-xs text-texte-doux">À saisir par le parrain lui-même.</p>
-              {/* Pas de bouton « Afficher » : le mot de passe de signature reste
-                  toujours masqué (y compris l'œil natif d'Edge, ::-ms-reveal). */}
-              <input
+              {/* Toujours masqué, jamais proposé à l'enregistrement par le navigateur. */}
+              <ChampMdpSignature
                 id="mdp-signature"
-                type="password"
-                autoComplete="off"
                 value={mdp}
                 onChange={(e) => setMdp(e.target.value)}
                 disabled={chargement}
-                className={`${classeChamp} [&::-ms-reveal]:hidden`}
+                className={classeChamp}
               />
             </div>
 
