@@ -112,7 +112,10 @@ export default function FormulaireCreationCompteParrain() {
       const code = data?.code as string | undefined;
 
       const messages: Record<string, string> = {
-        email_existe: "Un compte existe déjà avec cette adresse e-mail.",
+        email_existe:
+          "Cette adresse e-mail est déjà utilisée par un compte. Utilisez une autre adresse e-mail.",
+        telephone_existe:
+          "Ce numéro de téléphone n'est pas disponible : il appartient déjà à un compte validé. Utilisez un autre numéro.",
         pseudo_existe: "Ce pseudo est déjà pris, choisissez-en un autre.",
         nom_existe: "Un parrain avec ce nom et ce prénom existe déjà.",
         donnees_invalides: "Les informations saisies sont invalides.",
@@ -122,6 +125,12 @@ export default function FormulaireCreationCompteParrain() {
       if (reponse.ok && code === "ok") {
         setSucces(true);
         return;
+      }
+      // Signaler aussi le champ concerné (migration 030).
+      if (code === "email_existe") {
+        setErreurs((prev) => ({ ...prev, email: "Adresse déjà utilisée : choisissez-en une autre." }));
+      } else if (code === "telephone_existe") {
+        setErreurs((prev) => ({ ...prev, telephone: "Numéro non disponible : utilisez un autre numéro." }));
       }
       setErreurServeur(messages[code ?? "erreur"] ?? "Une erreur est survenue.");
     } catch {

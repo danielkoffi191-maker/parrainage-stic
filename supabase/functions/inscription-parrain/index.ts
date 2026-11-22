@@ -8,7 +8,7 @@
 // Corps attendu :
 //   { genre, nom, prenoms, telephone, chambre, email, mdp_connexion, mdp_signature }
 // Réponse :
-//   { code: "ok" | "email_existe" | "donnees_invalides" | "erreur" }
+//   { code: "ok" | "email_existe" | "telephone_existe" | "pseudo_existe" | "nom_existe" | "donnees_invalides" | "erreur" }
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -78,6 +78,19 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
+
+  // 0. E-mail déjà utilisé, ou numéro d'un compte déjà validé (migration 030).
+  const { data: dispo, error: erreurDispo } = await admin.rpc(
+    "verifier_disponibilite_inscription",
+    { p_email: email, p_telephone: telephone },
+  );
+  if (erreurDispo) {
+    console.error("Erreur verifier_disponibilite_inscription:", erreurDispo);
+    return reponse("erreur", 500);
+  }
+  if (dispo === "email_existe" || dispo === "telephone_existe") {
+    return reponse(dispo, 409);
+  }
 
   // 1. Créer le compte Auth avec le mot de passe de connexion.
   const { data: creation, error: erreurAuth } = await admin.auth.admin.createUser({

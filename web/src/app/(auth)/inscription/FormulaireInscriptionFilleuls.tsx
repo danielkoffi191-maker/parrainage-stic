@@ -37,6 +37,13 @@ function valider(v: Valeurs): Erreurs {
   return e;
 }
 
+const MESSAGES_INDISPONIBLE = {
+  email_existe:
+    "Cette adresse e-mail est déjà utilisée par un compte. Utilisez une autre adresse e-mail.",
+  telephone_existe:
+    "Ce numéro de téléphone n'est pas disponible : il appartient déjà à un compte validé. Utilisez un autre numéro.",
+};
+
 function messageErreur(message: string): string {
   const m = message.toLowerCase();
   if (m.includes("already registered") || m.includes("duplicate")) {
@@ -73,6 +80,16 @@ export default function FormulaireInscription() {
     setErreurs((er) => ({ ...er, [name]: undefined }));
   }
 
+  function signalerIndisponible(code: "email_existe" | "telephone_existe") {
+    if (code === "email_existe") {
+      setErreur(MESSAGES_INDISPONIBLE.email_existe);
+      setErreurs((er) => ({ ...er, email: "Adresse déjà utilisée : choisissez-en une autre." }));
+    } else {
+      setErreur(MESSAGES_INDISPONIBLE.telephone_existe);
+      setErreurs((er) => ({ ...er, telephone: "Numéro non disponible : utilisez un autre numéro." }));
+    }
+  }
+
   async function sInscrire(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur(null);
@@ -86,6 +103,21 @@ export default function FormulaireInscription() {
 
     try {
       const email = valeurs.email.trim().toLowerCase();
+
+      // E-mail déjà utilisé, ou numéro d'un compte déjà validé (migration 030) :
+      // on prévient avant de créer le compte.
+      const { data: dispo, error: erreurDispo } = await supabase.rpc(
+        "verifier_disponibilite_inscription",
+        { p_email: email, p_telephone: valeurs.telephone.trim() },
+      );
+      if (erreurDispo) {
+        setErreur(messageErreur(erreurDispo.message));
+        return;
+      }
+      if (dispo === "email_existe" || dispo === "telephone_existe") {
+        signalerIndisponible(dispo);
+        return;
+      }
 
       // Le profil filleul (non validé) est créé côté base par le déclencheur
       // « inscription_filleul » (migration 024) à partir de ces métadonnées :
@@ -106,7 +138,20 @@ export default function FormulaireInscription() {
         },
       });
       if (error || !data.user) {
-        setErreur(messageErreur(error?.message ?? ""));
+        const m = (error?.message ?? "").toLowerCase();
+        if (m.includes("already registered")) {
+          signalerIndisponible("email_existe");
+        } else if (m.includes("database error")) {
+          // Refus du déclencheur de la base (numéro pris entre-temps).
+          signalerIndisponible("telephone_existe");
+        } else {
+          setErreur(messageErreur(error?.message ?? ""));
+        }
+        return;
+      }
+      // Adresse déjà inscrite : Supabase renvoie un faux compte sans identité.
+      if (data.user.identities && data.user.identities.length === 0) {
+        signalerIndisponible("email_existe");
         return;
       }
 
