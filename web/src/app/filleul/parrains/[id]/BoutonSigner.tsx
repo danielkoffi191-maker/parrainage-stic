@@ -46,14 +46,12 @@ export function BoutonSigner({ parrainId }: { parrainId: string }) {
   const router = useRouter();
   const [etape, setEtape] = useState<"ferme" | "confirmation" | "mdp">("ferme");
   const [mdp, setMdp] = useState("");
-  const [afficherMdp, setAfficherMdp] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [chargement, setChargement] = useState(false);
 
   function fermer() {
     setEtape("ferme");
     setMdp("");
-    setAfficherMdp(false);
     setErreur(null);
   }
 
@@ -165,26 +163,17 @@ export function BoutonSigner({ parrainId }: { parrainId: string }) {
                 Mot de passe de signature
               </label>
               <p className="text-xs text-texte-doux">À saisir par le parrain lui-même.</p>
-              <div className="relative">
-                <input
-                  id="mdp-signature"
-                  type={afficherMdp ? "text" : "password"}
-                  autoComplete="off"
-                  value={mdp}
-                  onChange={(e) => setMdp(e.target.value)}
-                  disabled={chargement}
-                  className={`${classeChamp} pr-24`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setAfficherMdp((v) => !v)}
-                  aria-controls="mdp-signature"
-                  aria-pressed={afficherMdp}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-sm font-medium text-texte-doux hover:text-titre"
-                >
-                  {afficherMdp ? "Masquer" : "Afficher"}
-                </button>
-              </div>
+              {/* Pas de bouton « Afficher » : le mot de passe de signature reste
+                  toujours masqué (y compris l'œil natif d'Edge, ::-ms-reveal). */}
+              <input
+                id="mdp-signature"
+                type="password"
+                autoComplete="off"
+                value={mdp}
+                onChange={(e) => setMdp(e.target.value)}
+                disabled={chargement}
+                className={`${classeChamp} [&::-ms-reveal]:hidden`}
+              />
             </div>
 
             <div className="space-y-3">

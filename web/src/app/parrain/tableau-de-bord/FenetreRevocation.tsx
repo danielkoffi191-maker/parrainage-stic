@@ -163,7 +163,7 @@ export default function FenetreRevocation({ parrainage, onFermer, onRevoque, gen
                 value={mdpSignature}
                 onChange={(e) => setMdpSignature(e.target.value)}
                 disabled={enCours}
-                className="mt-1.5 block w-full rounded-lg border border-bordure bg-champ px-3.5 py-2.5 text-base text-texte outline-none transition focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40 disabled:opacity-60"
+                className="mt-1.5 block w-full rounded-lg border border-bordure bg-champ px-3.5 py-2.5 text-base text-texte outline-none transition focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40 disabled:opacity-60 [&::-ms-reveal]:hidden"
               />
               <p className="mt-1.5 text-xs text-texte-doux">
                 C&apos;est le mot de passe utilisé pour signer, pas celui de connexion.
