@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
-import FormulaireReinitialisation from "./FormulaireReinitialisationFilleul";
+import FormulaireReinitialisationFilleul from "./FormulaireReinitialisationFilleul";
 
 export const metadata: Metadata = {
   title: "Mot de passe oublié | Parrainage STIC",
 };
 
-export default function PageReinitialisationParrain() {
+export default function PageReinitialisationFilleul() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center bg-fond px-4 pb-10 pt-16 sm:py-16">
       <div className="w-full max-w-md">
@@ -20,11 +20,11 @@ export default function PageReinitialisationParrain() {
           </h1>
 
           <p className="mt-1 text-sm text-texte-doux">
-            Mot de passe de connexion : recevez un lien de réinitialisation par
-            e-mail.
+            Vous ne vous souvenez plus de votre mot de passe ? Recevez un lien
+            par e-mail pour en choisir un nouveau.
           </p>
 
-          <FormulaireReinitialisation />
+          <FormulaireReinitialisationFilleul />
         </section>
       </div>
     </main>

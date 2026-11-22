@@ -34,7 +34,12 @@ const CONFIG_ROLE: Record<
   },
 };
 
-export default function FormulaireNouveauMotDePasse() {
+type Props = {
+  /** Rôle imposé par la page (ex. /nouveau-mot-de-passe-filleul). Sinon lu dans ?role=. */
+  roleImpose?: Role;
+};
+
+export default function FormulaireNouveauMotDePasse({ roleImpose }: Props = {}) {
   const router = useRouter();
 
   const [motDePasse, setMotDePasse] = useState("");
@@ -53,7 +58,7 @@ export default function FormulaireNouveauMotDePasse() {
   const [secondesRedir, setSecondesRedir] = useState(DELAI_REDIRECTION_S);
 
   // Le rôle est lu une seule fois au montage, avant que Supabase ne nettoie l'URL
-  const [role, setRole] = useState<Role>("parrain");
+  const [role, setRole] = useState<Role>(roleImpose ?? "parrain");
   const redirectionRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // --- Lecture de l'URL et écoute de la session de récupération ---
@@ -65,7 +70,7 @@ export default function FormulaireNouveauMotDePasse() {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
 
     // 1. Rôle (parrain par défaut)
-    if (params.get("role") === "filleul") {
+    if (!roleImpose && params.get("role") === "filleul") {
       setRole("filleul");
     }
 
@@ -96,7 +101,7 @@ export default function FormulaireNouveauMotDePasse() {
       actif = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [roleImpose]);
 
   // --- Nettoyage de la redirection différée si le composant est démonté ---
   useEffect(() => {

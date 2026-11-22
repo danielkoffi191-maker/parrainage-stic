@@ -1,24 +1,64 @@
-<!doctype html>
+<!DOCTYPE html>
+<!-- E-mail « mot de passe oublié » : même gabarit que les e-mails de signature
+     (fonction traiter-notifications). En ligne : copier tout ce fichier dans
+     Supabase → Authentication → Emails → Reset Password. -->
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body style="margin:0;padding:0;background-color:#eef1f5;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#eef1f5;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:14px;overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-<tr><td style="background-color:#172A40;padding:20px 28px;"><img src="https://sgoefbqqutwdgxrjmzmd.supabase.co/storage/v1/object/public/logos/logo-tic-nuit.png" alt="STIC · Parrainage" width="150" style="display:block;height:auto;border:0;" /></td></tr>
-<tr><td style="padding:30px 28px;">
-<h1 style="margin:0 0 6px;font-size:20px;color:#16235c;">Réinitialisation de votre mot de passe</h1>
-<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Bonjour,</p>
-<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#374151;">Vous avez demandé à changer le <strong>mot de passe de connexion</strong> de votre compte sur la plateforme de parrainage. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="border-radius:8px;background-color:#F4C01F;">
-<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:600;color:#172A40;text-decoration:none;border-radius:8px;">Choisir un nouveau mot de passe</a>
-</td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="background-color:#f9eeda;border-left:4px solid #F4C01F;border-radius:6px;padding:14px 16px;"><p style="margin:0;font-size:14px;line-height:1.5;color:#7a5a00;">Ce lien est valable <strong>1 heure</strong> et ne fonctionne qu'une fois. Ouvrez-le sur le même appareil et dans le même navigateur que ceux utilisés pour la demande.</p></td></tr></table>
-<p style="margin:0;font-size:14px;line-height:1.6;color:#6b7280;">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : votre mot de passe actuel reste inchangé.</p>
-</td></tr>
-<tr><td style="padding:18px 28px;background-color:#f7f8fb;border-top:1px solid #eef0f3;"><p style="margin:0;font-size:12px;line-height:1.5;color:#9ca3af;">Plateforme de Parrainage TS STIC — 25 INP / 26 INP · INP-HB, Yamoussoukro.<br>Cet e-mail vous est envoyé automatiquement, merci de ne pas y répondre.</p></td></tr>
-</table></td></tr></table>
-</body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Réinitialisation de votre mot de passe</title>
+  </head>
+  <body style="margin:0;padding:0;background:#F7F8FB;font-family:Arial,Helvetica,sans-serif">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F8FB">
+      <tr><td align="center" style="padding:24px 12px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+               style="max-width:560px;background:#ffffff;border:1px solid #E2E6EF;border-radius:14px;overflow:hidden">
+          <tr><td style="background:#172A40;padding:22px 28px">
+            <img src="https://sgoefbqqutwdgxrjmzmd.supabase.co/storage/v1/object/public/logos/logo-tic-nuit.png" width="140" alt="Parrainage TS STIC"
+                 style="display:block;width:140px;height:auto;border:0">
+          </td></tr>
+          <tr><td style="height:4px;background:#F4C01F;font-size:0;line-height:0">&nbsp;</td></tr>
+          <tr><td style="padding:28px">
+            <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#16235C">Réinitialisation de votre mot de passe</h1>
+            <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#1F2937">Bonjour,</p>
+            <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#1F2937">Une demande de changement du <strong>mot de passe de connexion</strong> a été faite pour votre compte sur la plateforme de parrainage.</p>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                   style="margin:20px 0;background:#F7F8FB;border-radius:10px">
+              <tr>
+                <td style="padding:8px 16px;font-size:14px;color:#5B6475;width:120px;vertical-align:top">Compte</td>
+                <td style="padding:8px 16px;font-size:14px;color:#1F2937;font-weight:bold">{{ .Email }}</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 16px;font-size:14px;color:#5B6475;width:120px;vertical-align:top">Validité du lien</td>
+                <td style="padding:8px 16px;font-size:14px;color:#1F2937;font-weight:bold">1 heure, une seule utilisation</td>
+              </tr>
+            </table>
+
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                   style="margin-top:8px;border:2px solid #F4C01F;border-radius:10px">
+              <tr><td style="padding:18px 20px">
+                <p style="margin:0 0 6px;font-size:16px;font-weight:bold;color:#16235C">Choisir un nouveau mot de passe</p>
+                <p style="margin:0 0 16px;font-size:14px;line-height:1.5;color:#1F2937">Ouvrez ce lien sur le même appareil et dans le même navigateur que ceux utilisés pour la demande.</p>
+                <a href="{{ .ConfirmationURL }}"
+                   style="display:inline-block;background:#B42318;color:#ffffff;text-decoration:none;
+                          font-size:15px;font-weight:bold;padding:12px 22px;border-radius:8px">
+                  Changer mon mot de passe
+                </a>
+              </td></tr>
+            </table>
+
+            <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:#1F2937">Ce n'était pas vous ? Ignorez cet e-mail : votre mot de passe actuel reste inchangé.</p>
+          </td></tr>
+          <tr><td style="padding:16px 28px;border-top:1px solid #E2E6EF">
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#5B6475">
+              Parrainage TS STIC 25-26 INP<br>
+              Message automatique, merci de ne pas y répondre.
+            </p>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
 </html>

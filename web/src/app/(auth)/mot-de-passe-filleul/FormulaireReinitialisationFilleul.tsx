@@ -9,7 +9,7 @@ const CLASSE_CHAMP =
   "placeholder:text-texte-doux/70 outline-none transition " +
   "focus:border-accent focus:bg-white focus:ring-2 focus:ring-accent/40 disabled:opacity-60";
 
-export default function FormulaireReinitialisation() {
+export default function FormulaireReinitialisationFilleul() {
   const [email, setEmail] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoye, setEnvoye] = useState(false);
@@ -35,7 +35,9 @@ export default function FormulaireReinitialisation() {
       const { error } = await supabase.auth.resetPasswordForEmail(
         emailNormalise,
         {
-         redirectTo: `${window.location.origin}/nouveau-mot-de-passe?role=filleul`,
+         // Page dédiée aux filleuls (sans paramètre ?role=, plus simple à
+          // autoriser dans les « Redirect URLs » de Supabase).
+          redirectTo: `${window.location.origin}/nouveau-mot-de-passe-filleul`,
         }
       );
 
@@ -64,10 +66,10 @@ export default function FormulaireReinitialisation() {
 
         <p className="mt-2 text-sm leading-relaxed text-texte-doux">
 
-          Si un compte filleul est associé à cette adresse, un lien pour choisir
-          un nouveau mot de passe de connexion vient de vous être envoyé.
-          Ouvrez-le sur cet appareil, dans ce navigateur. Vérifiez aussi vos
-          courriers indésirables.
+          Si un compte filleul est associé à cette adresse, vous allez recevoir
+          un e-mail avec un lien pour choisir un nouveau mot de passe. Ouvrez-le
+          sur cet appareil, dans ce navigateur, dans l&apos;heure qui suit.
+          Pensez à vérifier vos courriers indésirables.
 
         </p>
 
@@ -111,8 +113,8 @@ export default function FormulaireReinitialisation() {
         />
 
         <p className="mt-2 text-xs leading-relaxed text-texte-doux">
-          Vous recevrez un lien pour choisir un nouveau mot de passe de
-          connexion.
+          Saisissez l&apos;adresse utilisée lors de votre inscription : vous
+          recevrez un lien pour choisir un nouveau mot de passe.
         </p>
       </div>
 
