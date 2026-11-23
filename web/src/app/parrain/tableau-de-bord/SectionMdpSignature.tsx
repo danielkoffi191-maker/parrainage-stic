@@ -104,11 +104,20 @@ export default function SectionMdpSignature({ email, genre }: { email: string; g
     setMsgOubli(null);
     setEnvoi(true);
     try {
+      // Le lien de l'e-mail est construit par le serveur (secret SITE_URL) :
+      // le site n'envoie plus son adresse (faille corrigée lors de l'audit).
       const { error } = await createClient().functions.invoke("reinitialiser-signature", {
-        body: { email, base_url: window.location.origin },
+        body: { email },
       });
       if (error) {
-        setMsgOubli({ type: "erreur", texte: "L'envoi a échoué. Réessayez dans un instant." });
+        const statut = (error as { context?: Response }).context?.status;
+        setMsgOubli({
+          type: "erreur",
+          texte:
+            statut === 429
+              ? "Trop de demandes pour cette adresse. Réessayez dans une heure."
+              : "L'envoi a échoué. Réessayez dans un instant.",
+        });
         return;
       }
       setMsgOubli({

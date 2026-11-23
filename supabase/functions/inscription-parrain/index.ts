@@ -8,7 +8,7 @@
 // Corps attendu :
 //   { genre, nom, prenoms, telephone, chambre, email, mdp_connexion, mdp_signature }
 // Réponse :
-//   { code: "ok" | "email_existe" | "telephone_existe" | "pseudo_existe" | "nom_existe" | "donnees_invalides" | "erreur" }
+//   { code: "ok" | "email_existe" | "telephone_existe" | "trop_de_demandes" | "pseudo_existe" | "nom_existe" | "donnees_invalides" | "erreur" }
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -17,6 +17,17 @@ const enTetesCors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+function echapper(texte: string): string {
+  return texte.replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[c] ?? c);
+}
+
+/** Adresse IP de l'appelant (en-tête ajouté par Supabase). */
+function adresseIp(req: Request): string {
+  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "inconnue";
+}
 
 function reponse(code: string, status: number) {
   return new Response(JSON.stringify({ code }), {
@@ -58,9 +69,10 @@ Deno.serve(async (req) => {
   // Revérifier côté serveur (ne jamais faire confiance au navigateur).
   if (
     !["parrain", "marraine"].includes(genre) ||
-    !nom ||
-    !prenoms ||
-    !nomParrain ||
+    !nom || nom.length > 80 ||
+    !prenoms || prenoms.length > 120 ||
+    !nomParrain || nomParrain.length > 30 ||
+    telephone.length > 30 || chambre.length > 30 || email.length > 254 ||
     !emailValide.test(email) ||
     mdpConnexion.length < 6 ||
     mdpSignature.length < 8 ||
@@ -78,6 +90,20 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
+
+  // Limite de fréquence (migration 031) : 5 inscriptions par heure et par IP,
+  // 3 tentatives par heure et par adresse e-mail (évite comptes et e-mails en masse).
+  const [parIp, parEmail] = await Promise.all([
+    admin.rpc("autoriser_appel", { p_cle: "inscription-parrain:ip:" + adresseIp(req), p_max: 5, p_fenetre: "1 hour" }),
+    admin.rpc("autoriser_appel", { p_cle: "inscription-parrain:email:" + email, p_max: 3, p_fenetre: "1 hour" }),
+  ]);
+  if (parIp.error || parEmail.error) {
+    console.error("Erreur autoriser_appel:", parIp.error ?? parEmail.error);
+    return reponse("erreur", 500);
+  }
+  if (parIp.data !== true || parEmail.data !== true) {
+    return reponse("trop_de_demandes", 429);
+  }
 
   // 0. E-mail déjà utilisé, ou numéro d'un compte déjà validé (migration 030).
   const { data: dispo, error: erreurDispo } = await admin.rpc(
@@ -165,8 +191,8 @@ async function envoyerEmailInscription(
     '<tr><td style="background-color:#172A40;padding:20px 28px;"><img src="' + logo + '" alt="STIC · Parrainage" width="150" style="display:block;height:auto;border:0;" /></td></tr>' +
     '<tr><td style="padding:30px 28px;">' +
     '<h1 style="margin:0 0 6px;font-size:20px;color:#16235c;">Inscription bien reçue</h1>' +
-    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Bonjour ' + prenoms + " " + nom + ',</p>' +
-    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Votre demande d\'inscription en tant que <strong>' + role + '</strong> a bien été enregistrée. Elle est actuellement <strong>en attente de validation</strong> par l\'administrateur de la plateforme.</p>' +
+    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Bonjour ' + echapper(prenoms) + " " + echapper(nom) + ',</p>' +
+    '<p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#374151;">Votre demande d\'inscription en tant que <strong>' + echapper(role) + '</strong> a bien été enregistrée. Elle est actuellement <strong>en attente de validation</strong> par l\'administrateur de la plateforme.</p>' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;"><tr><td style="background-color:#f9eeda;border-left:4px solid #F4C01F;border-radius:6px;padding:14px 16px;"><p style="margin:0;font-size:14px;line-height:1.5;color:#7a5a00;">Votre compte sera activé après validation par l\'administrateur. Vous pourrez alors vous connecter et accéder à vos filleuls.</p></td></tr></table>' +
     '<p style="margin:0;font-size:14px;line-height:1.6;color:#6b7280;">Aucune action n\'est nécessaire de votre part pour le moment.</p>' +
     "</td></tr>" +

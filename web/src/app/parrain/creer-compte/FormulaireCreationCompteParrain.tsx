@@ -116,6 +116,8 @@ export default function FormulaireCreationCompteParrain() {
           "Cette adresse e-mail est déjà utilisée par un compte. Utilisez une autre adresse e-mail.",
         telephone_existe:
           "Ce numéro de téléphone n'est pas disponible : il appartient déjà à un compte validé. Utilisez un autre numéro.",
+        trop_de_demandes:
+          "Trop de tentatives d'inscription en peu de temps. Réessayez dans une heure.",
         pseudo_existe: "Ce pseudo est déjà pris, choisissez-en un autre.",
         nom_existe: "Un parrain avec ce nom et ce prénom existe déjà.",
         donnees_invalides: "Les informations saisies sont invalides.",
