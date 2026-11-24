@@ -5,6 +5,7 @@ import { nomParrainAffiche } from "@/lib/parrains";
 import EnTeteEspace from "@/components/EnTeteEspace";
 import { createClient } from "@/lib/supabase/server";
 import { BoutonSigner } from "./BoutonSigner";
+import RafraichissementAuto from "@/components/RafraichissementAuto";
 
 function Ligne({ label, valeur }: { label: string; valeur: string | null }) {
   return (
@@ -69,6 +70,8 @@ export default function FicheParrain({ params }: { params: Promise<{ id: string 
     <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
       <div className="mx-auto w-full max-w-4xl">
         <EnTeteEspace pageConnexion="/connexion" accueil="/filleul/tableau-de-bord" />
+        {/* Relit les statuts des parrainages toutes les 30 s et au retour sur l'onglet. */}
+        <RafraichissementAuto />
         <div className="mt-8 flex justify-center">
           <Suspense
             fallback={

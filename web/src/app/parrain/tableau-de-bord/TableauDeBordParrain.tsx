@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/clients";
 import FenetreRevocation from "./FenetreRevocation";
 import OngletProfil, { type ProfilComplet } from "./OngletProfil";
 import { motsGenre } from "./genre";
+import RafraichissementAuto from "@/components/RafraichissementAuto";
 
 const PAGE_CONNEXION = "/parrain/connexion";
 
@@ -236,6 +237,8 @@ export default function TableauDeBordParrain() {
     <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
       <div className="mx-auto w-full max-w-4xl">
         <EnTeteEspace pageConnexion={PAGE_CONNEXION} accueil="/parrain/tableau-de-bord" />
+        {/* Relit les filleuls et les statuts toutes les 30 s et au retour sur l'onglet. */}
+        <RafraichissementAuto surRafraichir={charger} />
 
         <div className="mt-8">
           <h1 className="text-2xl font-bold text-titre sm:text-3xl dark:text-white">

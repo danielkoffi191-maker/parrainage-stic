@@ -10,6 +10,7 @@ import ListeMesParrains, {
   type LigneParrain,
   type Statut,
 } from "../tableau-de-bord/ListeMesParrains";
+import RafraichissementAuto from "@/components/RafraichissementAuto";
 
 export const metadata: Metadata = {
   title: "Mes parrains | Parrainage STIC",
@@ -101,6 +102,8 @@ async function Contenu() {
 export default function PageParrains() {
   return (
     <main className="flex flex-1 flex-col items-center bg-fond px-4 pb-10 pt-16 sm:py-16">
+      {/* Relit les statuts des parrainages toutes les 30 s et au retour sur l'onglet. */}
+      <RafraichissementAuto />
       <div className="mb-8 flex justify-center">
         <Logo largeur={170} priority />
       </div>
