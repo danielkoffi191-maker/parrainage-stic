@@ -35,7 +35,7 @@ export default function TableauParrains({
   const affiches = [...parrains]
     .filter((p) => correspond(p, filtre))
     .filter((p) =>
-      `${p.prenom} ${p.nom}`.toLowerCase().includes(terme),
+      `${p.prenom} ${p.nom} ${p.pseudo ?? ""}`.toLowerCase().includes(terme),
     )
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 
@@ -62,8 +62,8 @@ export default function TableauParrains({
           type="search"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher un nom…"
-          aria-label="Rechercher un parrain par nom"
+          placeholder="Rechercher un nom ou un nom parrain…"
+          aria-label="Rechercher un parrain par nom ou nom parrain"
           className="ml-auto w-full rounded-full border border-black/10 px-4 py-1 text-sm sm:w-64"
         />
       </div>
@@ -73,6 +73,7 @@ export default function TableauParrains({
           <thead>
             <tr className="border-b border-black/10 text-zinc-500">
               <th className="py-2 pr-4">Nom</th>
+              <th className="py-2 pr-4">Nom parrain</th>
               <th className="py-2 pr-4">Contact</th>
               <th className="py-2 pr-4">En attente</th>
               <th className="py-2 pr-4">Signés</th>
@@ -98,6 +99,7 @@ export default function TableauParrains({
                     </span>
                     )}
                   </td>
+                  <td className="py-2 pr-4">{p.pseudo ?? "—"}</td>
                   <td className="py-2 pr-4">
                     {p.telephone ? (
                       <a

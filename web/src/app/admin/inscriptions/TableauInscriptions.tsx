@@ -147,6 +147,7 @@ export default function TableauInscriptions({
           <thead>
             <tr className="border-b border-black/10">
               <th className="py-2 pr-4">Nom</th>
+              <th className="py-2 pr-4">Nom parrain</th>
               <th className="py-2 pr-4">Rôle</th>
               <th className="py-2 pr-4">Contact</th>
               <th className="py-2 pr-4">Promotion</th>
@@ -161,6 +162,7 @@ export default function TableauInscriptions({
               return (
                 <tr key={f.id} className="border-b border-black/5">
                   <td className="py-2 pr-4 font-medium">{nomComplet}</td>
+                  <td className="py-2 pr-4">{f.role === "parrain" ? (f.pseudo ?? "—") : "—"}</td>
                   <td className="py-2 pr-4">
                     <span className="badge">{libelleRole(f)}</span>
                   </td>

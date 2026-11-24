@@ -41,6 +41,8 @@ export type ParrainAdmin = {
   telephone: string | null;
   chambre: string | null;
   valide?: boolean;
+  /** Pseudo choisi par le parrain (colonne nom_parrain), visible des filleuls. */
+  pseudo?: string | null;
   parrainages: { statut: Statut }[];
 };
 
@@ -58,6 +60,8 @@ export type FilleulInscrit = {
   role?: "filleul" | "parrain";
   /** Pour un parrain : « parrain » ou « marraine ». */
   genre?: string | null;
+  /** Pour un parrain : pseudo choisi (colonne nom_parrain). */
+  pseudo?: string | null;
 };
 
 export type ParrainageVerrouille = {
@@ -78,4 +82,20 @@ export type FilleulAdmin = {
   email: string;
   telephone: string | null;
   parrainages: { statut: Statut }[];
+};
+/** Un compte filleul ou parrain / marraine, validé ou non (page « Inscrits »). */
+export type Inscrit = {
+  id: string;
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  chambre: string | null;
+  promotion: Promotion | null;
+  date_creation: string;
+  role: "filleul" | "parrain";
+  genre: Genre | null;
+  /** Pour un parrain : pseudo choisi (colonne nom_parrain). */
+  pseudo: string | null;
+  valide: boolean;
 };
