@@ -21,7 +21,7 @@ function versPromotion(valeur: string | null): Promotion | null {
   return valeur === "25 INP" || valeur === "26 INP" ? valeur : null;
 }
 
-/** Tous les comptes filleul et parrain / marraine, validés ou non. */
+/** Tous les comptes filleul et parrain / marraine validés par un administrateur. */
 export async function chargerTousLesInscrits(): Promise<Inscrit[]> {
   // Données propres à la session du visiteur : lues à chaque requête.
   await connection();
@@ -35,6 +35,7 @@ export async function chargerTousLesInscrits(): Promise<Inscrit[]> {
       "id, prenom, nom, email, telephone, chambre, promotion, date_creation, role, genre, nom_parrain, valide",
     )
     .in("role", ["filleul", "parrain"])
+    .eq("valide", true)
     .order("date_creation", { ascending: false });
 
   if (error) {

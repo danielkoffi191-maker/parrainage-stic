@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import type { Inscrit } from "@/lib/admin/types";
+import { genererCsv, telechargerCsv } from "@/lib/admin/csv";
 
 type FiltreRole = "tous" | "filleul" | "parrain";
-type FiltreCompte = "tous" | "valide" | "attente";
 
 const FILTRES_ROLE: { valeur: FiltreRole; libelle: string }[] = [
   { valeur: "tous", libelle: "Tous" },
   { valeur: "filleul", libelle: "Filleuls" },
   { valeur: "parrain", libelle: "Parrains / marraines" },
-];
-
-const FILTRES_COMPTE: { valeur: FiltreCompte; libelle: string }[] = [
-  { valeur: "tous", libelle: "Tous les comptes" },
-  { valeur: "valide", libelle: "Validés" },
-  { valeur: "attente", libelle: "En attente" },
 ];
 
 function libelleRole(i: Inscrit): string {
@@ -53,17 +47,14 @@ function Pastille({ actif, onClick, children }: { actif: boolean; onClick: () =>
 
 export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
   const [role, setRole] = useState<FiltreRole>("tous");
-  const [compte, setCompte] = useState<FiltreCompte>("tous");
   const [recherche, setRecherche] = useState("");
 
   const terme = normaliser(recherche.trim());
 
   const correspondRole = (i: Inscrit, r: FiltreRole) => r === "tous" || i.role === r;
-  const correspondCompte = (i: Inscrit, c: FiltreCompte) =>
-    c === "tous" || (c === "valide" ? i.valide : !i.valide);
 
   const affiches = inscrits
-    .filter((i) => correspondRole(i, role) && correspondCompte(i, compte))
+    .filter((i) => correspondRole(i, role))
     .filter((i) =>
       normaliser(
         `${i.prenom} ${i.nom} ${i.pseudo ?? ""} ${i.email} ${i.telephone ?? ""} ${i.chambre ?? ""}`,
@@ -72,13 +63,31 @@ export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
 
   const nbFilleuls = inscrits.filter((i) => i.role === "filleul").length;
   const nbParrains = inscrits.length - nbFilleuls;
-  const nbAttente = inscrits.filter((i) => !i.valide).length;
 
   const cartes = [
-    { titre: "Filleuls inscrits", valeur: nbFilleuls },
-    { titre: "Parrains et marraines inscrits", valeur: nbParrains },
-    { titre: "Comptes en attente de validation", valeur: nbAttente },
+    { titre: "Inscrits validés", valeur: inscrits.length },
+    { titre: "Filleuls", valeur: nbFilleuls },
+    { titre: "Parrains et marraines", valeur: nbParrains },
   ];
+
+  // Exporte les lignes affichées (filtre et recherche appliqués).
+  function exporter() {
+    const entetes = ["Nom", "Prénoms", "Nom parrain", "Rôle", "E-mail", "Téléphone", "Chambre", "Promotion", "Inscrit le (UTC)"];
+    const lignes = affiches.map((i) => [
+      i.nom,
+      i.prenom,
+      i.role === "parrain" ? (i.pseudo ?? "") : "",
+      libelleRole(i),
+      i.email,
+      i.telephone ?? "",
+      i.chambre ?? "",
+      i.promotion ?? "",
+      formaterDate(i.date_creation),
+    ]);
+    const jour = new Date().toISOString().slice(0, 10);
+    const suffixe = role === "tous" ? "" : role === "filleul" ? "-filleuls" : "-parrains";
+    telechargerCsv(`inscrits${suffixe}-${jour}.csv`, genererCsv([entetes, ...lignes]));
+  }
 
   return (
     <>
@@ -95,14 +104,7 @@ export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
         <div className="flex flex-wrap items-center gap-2">
           {FILTRES_ROLE.map((f) => (
             <Pastille key={f.valeur} actif={role === f.valeur} onClick={() => setRole(f.valeur)}>
-              {f.libelle} ({inscrits.filter((i) => correspondRole(i, f.valeur) && correspondCompte(i, compte)).length})
-            </Pastille>
-          ))}
-        </div>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          {FILTRES_COMPTE.map((f) => (
-            <Pastille key={f.valeur} actif={compte === f.valeur} onClick={() => setCompte(f.valeur)}>
-              {f.libelle}
+              {f.libelle} ({inscrits.filter((i) => correspondRole(i, f.valeur)).length})
             </Pastille>
           ))}
           <input
@@ -113,6 +115,15 @@ export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
             aria-label="Rechercher un inscrit"
             className="ml-auto w-full rounded-full border border-black/10 px-4 py-1 text-sm sm:w-72"
           />
+          <button
+            type="button"
+            onClick={exporter}
+            disabled={affiches.length === 0}
+            title={affiches.length === 0 ? "Aucune ligne à exporter" : undefined}
+            className="btn btn-primaire"
+          >
+            Exporter en CSV ({affiches.length})
+          </button>
         </div>
 
         <div className="mt-4 max-h-[32rem] overflow-auto overscroll-contain rounded-lg">
@@ -125,7 +136,6 @@ export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
                 <th className="py-2 pr-4">Contact</th>
                 <th className="py-2 pr-4">Chambre</th>
                 <th className="py-2 pr-4">Promotion</th>
-                <th className="py-2 pr-4">Compte</th>
                 <th className="py-2">Inscrit le (UTC)</th>
               </tr>
             </thead>
@@ -145,13 +155,6 @@ export default function TableauInscrits({ inscrits }: { inscrits: Inscrit[] }) {
                   </td>
                   <td className="py-2 pr-4">{i.chambre ?? "—"}</td>
                   <td className="py-2 pr-4">{i.promotion ?? "—"}</td>
-                  <td className="py-2 pr-4">
-                    {i.valide ? (
-                      <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">Validé</span>
-                    ) : (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">En attente</span>
-                    )}
-                  </td>
                   <td className="whitespace-nowrap py-2">{formaterDate(i.date_creation)}</td>
                 </tr>
               ))}

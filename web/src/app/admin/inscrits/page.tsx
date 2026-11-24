@@ -25,7 +25,7 @@ export default function PageInscrits() {
     <main className="mx-auto w-full max-w-6xl p-6">
       <h1 className="text-2xl font-semibold">Tous les inscrits</h1>
       <p className="mt-1 text-sm text-zinc-500">
-        Tous les comptes filleuls, parrains et marraines, validés ou en attente de validation.
+        Tous les filleuls, parrains et marraines dont le compte a été validé.
       </p>
 
       <Suspense fallback={<SqueletteInscrits />}>
