@@ -13,10 +13,14 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+/** Seul le site officiel (secret SITE_URL) peut appeler cette fonction depuis un navigateur. */
+const ORIGINE_AUTORISEE = Deno.env.get("SITE_URL")?.trim().replace(/\/+$/, "") ?? "";
+
 const enTetesCors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ORIGINE_AUTORISEE,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
 };
 
 function reponse(code: string, status: number, extra: Record<string, unknown> = {}) {

@@ -161,9 +161,21 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-# Liens des e-mails (mot de passe oublié, confirmation) : toutes les pages du site local.
-# En ligne, l'équivalent est « Redirect URLs » : https://www.parrainagets-stic.app/**
-additional_redirect_urls = ["https://127.0.0.1:3000", "http://127.0.0.1:3000/**", "http://localhost:3000/**"]
+# Liens des e-mails : uniquement les trois pages de retour du site (pas de « /** »), pour qu'un
+# site clone ne puisse pas détourner un lien de réinitialisation vers sa propre adresse.
+#   /parrain/nouveau-mot-de-passe   (mot de passe oublié, parrain)
+#   /nouveau-mot-de-passe-filleul   (mot de passe oublié, filleul)
+#   /connexion                      (confirmation d'inscription filleul)
+# En ligne (Authentication → URL Configuration → Redirect URLs), les mêmes pages avec
+# https://www.parrainagets-stic.app à la place de http://localhost:3000.
+additional_redirect_urls = [
+  "http://localhost:3000/parrain/nouveau-mot-de-passe",
+  "http://localhost:3000/nouveau-mot-de-passe-filleul",
+  "http://localhost:3000/connexion",
+  "http://127.0.0.1:3000/parrain/nouveau-mot-de-passe",
+  "http://127.0.0.1:3000/nouveau-mot-de-passe-filleul",
+  "http://127.0.0.1:3000/connexion",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.

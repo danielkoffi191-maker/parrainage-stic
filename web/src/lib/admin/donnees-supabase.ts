@@ -88,6 +88,7 @@ type LigneParrain = {
   telephone: string | null;
   chambre: string | null;
   valide: boolean;
+  nom_parrain: string | null;
   parrainages: { statut: Statut }[] | null;
 };
 
@@ -107,6 +108,7 @@ export async function chargerParrains(): Promise<ParrainAdmin[]> {
       telephone,
       chambre,
       valide,
+      nom_parrain,
       parrainages!parrainages_parrain_id_fkey(statut)
     `,
     )
@@ -127,6 +129,7 @@ export async function chargerParrains(): Promise<ParrainAdmin[]> {
     telephone: l.telephone,
     chambre: l.chambre,
     valide: l.valide,
+    pseudo: l.nom_parrain,
     parrainages: l.parrainages ?? [],
   }));
 }

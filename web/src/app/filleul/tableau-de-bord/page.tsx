@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { nomParrainAffiche } from "@/lib/parrains";
 import ListeMesParrains, { type LigneParrain, type Statut } from "./ListeMesParrains";
 import NotificationSignature from "./NotificationSignature";
+import RafraichissementAuto from "@/components/RafraichissementAuto";
 
 export const metadata: Metadata = {
   title: "Tableau de bord filleul | Parrainage STIC",
@@ -154,6 +155,8 @@ export default function TableauDeBord({
     <main className="flex-1 bg-fond px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
       <div className="mx-auto w-full max-w-4xl">
         <EnTeteEspace pageConnexion="/connexion" accueil="/filleul/tableau-de-bord" />
+        {/* Relit les statuts des parrainages toutes les 30 s et au retour sur l'onglet. */}
+        <RafraichissementAuto />
         <Suspense
           fallback={
             <p
