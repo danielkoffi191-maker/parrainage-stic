@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     !nomParrain || nomParrain.length > 30 ||
     telephone.length > 30 || chambre.length > 30 || email.length > 254 ||
     !emailValide.test(email) ||
-    mdpConnexion.length < 6 ||
+    mdpConnexion.length < 8 ||
     mdpSignature.length < 8 ||
     !alphaNum.test(mdpSignature) ||
     !/[A-Za-z]/.test(mdpSignature) ||

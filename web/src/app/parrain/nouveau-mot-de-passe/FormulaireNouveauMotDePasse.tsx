@@ -35,8 +35,8 @@ export default function FormulaireNouveauMotDePasse() {
     e.preventDefault();
     setErreur(null);
 
-    if (mdp.length < 6) {
-      setErreur("Le mot de passe doit contenir au moins 6 caractères.");
+    if (mdp.length < 8) {
+      setErreur("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
     if (mdp !== mdp2) {
@@ -109,7 +109,7 @@ export default function FormulaireNouveauMotDePasse() {
           </button>
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-texte-doux">
-          Au moins 6 caractères. Tous les caractères sont autorisés.
+          Au moins 8 caractères. Tous les caractères sont autorisés.
         </p>
       </div>
 

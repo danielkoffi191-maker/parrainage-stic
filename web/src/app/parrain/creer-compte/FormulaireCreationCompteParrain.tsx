@@ -61,7 +61,7 @@ export default function FormulaireCreationCompteParrain() {
     else if (!emailValide.test(email.trim())) e.email = "Format d'adresse e-mail invalide.";
 
     if (!mdpConnexion) e.mdpConnexion = "Le mot de passe de connexion est obligatoire.";
-    else if (mdpConnexion.length < 6) e.mdpConnexion = "Au moins 6 caractères.";
+    else if (mdpConnexion.length < 8) e.mdpConnexion = "Au moins 8 caractères.";
     if (mdpConnexion2 !== mdpConnexion) e.mdpConnexion2 = "Ne correspond pas au mot de passe de connexion.";
 
     if (!mdpSignature) e.mdpSignature = "Le mot de passe de signature est obligatoire.";
@@ -210,7 +210,7 @@ export default function FormulaireCreationCompteParrain() {
           </p>
         </div>
 
-        <ChampMotDePasse id="mdpConnexion" label="Mot de passe de connexion" value={mdpConnexion} onChange={maj(setMdpConnexion, "mdpConnexion")} disabled={chargement} erreur={erreurs.mdpConnexion} aide="Au moins 6 caractères. Tous les caractères sont autorisés." />
+        <ChampMotDePasse id="mdpConnexion" label="Mot de passe de connexion" value={mdpConnexion} onChange={maj(setMdpConnexion, "mdpConnexion")} disabled={chargement} erreur={erreurs.mdpConnexion} aide="Au moins 8 caractères. Tous les caractères sont autorisés." />
         <ChampMotDePasse id="mdpConnexion2" label="Confirmer le mot de passe de connexion" value={mdpConnexion2} onChange={maj(setMdpConnexion2, "mdpConnexion2")} disabled={chargement} erreur={erreurs.mdpConnexion2} />
         <ChampMotDePasse id="mdpSignature" label="Mot de passe de signature" value={mdpSignature} onChange={maj(setMdpSignature, "mdpSignature")} disabled={chargement} erreur={erreurs.mdpSignature} aide="Au moins 8 caractères, avec au moins une lettre et un chiffre, différent du mot de passe de connexion." />
         <ChampMotDePasse id="mdpSignature2" label="Confirmer le mot de passe de signature" value={mdpSignature2} onChange={maj(setMdpSignature2, "mdpSignature2")} disabled={chargement} erreur={erreurs.mdpSignature2} />
