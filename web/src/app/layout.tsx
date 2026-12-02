@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import BoutonThemeFlottant from "@/components/BoutonThemeFlottant";
 
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <BoutonThemeFlottant />
         </Suspense>
         {children}
+        <Analytics />
       </body>
     </html>
   );
