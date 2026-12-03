@@ -75,6 +75,7 @@ Le parrain ou la marraine peut :
 | Sécurité des données | Row Level Security (RLS) |
 | Fonctions backend | Supabase Edge Functions |
 | Notifications email | Resend |
+| Hébergement du site | Vercel (avec Vercel Web Analytics) |
 | Gestion des versions | Git |
 | Hébergement du code | GitHub |
 | Environnement de développement | Visual Studio Code |
@@ -92,6 +93,9 @@ Le parrain ou la marraine peut :
 Dépôt GitHub :
 https://github.com/danielkoffi191-maker/parrainage-stic
 
+Site en production :
+https://parrainagets-stic.app
+
 ## 4.2 Structure générale du projet
 
 ```text
@@ -102,25 +106,27 @@ parrainage-stic/
 ├── package.json
 ├── package-lock.json
 │
+├── docs/
+│   └── guides/
+│       ├── 1_Guide_Filleul.md
+│       ├── 2_Guide_Parrain.md
+│       └── 3_Guide_Administrateur.md
+│
 ├── supabase/
 │   ├── .gitignore
 │   ├── config.toml
 │   ├── seed.sql                      (données de test, base locale uniquement)
+│   ├── templates/
+│   │   └── recovery.html             (e-mail « mot de passe oublié » aux couleurs STIC)
 │   │
-│   ├── functions/
+│   ├── functions/                    (chaque dossier : index.ts + deno.json)
 │   │   ├── notifier-signature/
-│   │   │   ├── index.ts
-│   │   │   ├── deno.json
-│   │   │   └── .npmrc
-│   │   │
 │   │   ├── traiter-notifications/
-│   │   │   ├── index.ts
-│   │   │   ├── deno.json
-│   │   │   └── .npmrc
-│   │   │
-│   │   └── revoquer-signature/
-│   │       ├── index.ts
-│   │       └── deno.json
+│   │   ├── revoquer-signature/
+│   │   ├── inscription-parrain/
+│   │   ├── refuser-inscription/
+│   │   ├── reinitialiser-signature/
+│   │   └── definir-mot-de-passe-signature/
 │   │
 │   └── migrations/
 │       ├── 001_create_profiles.sql
@@ -151,37 +157,55 @@ parrainage-stic/
 │       ├── 026_inscription_nom_parrain.sql
 │       ├── 027_unicite_nom_prenom_parrain.sql
 │       ├── 028_modifier_pseudo_parrain.sql
-│       └── 029_blocage_journal_deblocage_admin.sql
+│       ├── 029_blocage_journal_deblocage_admin.sql
+│       ├── 030_disponibilite_email_telephone.sql
+│       └── 031_limite_frequence_appels.sql
 │
 └── web/
     ├── .gitignore
     ├── package.json
     ├── package-lock.json
-    ├── next.config.ts
+    ├── next.config.ts                (en-têtes de sécurité, allowedDevOrigins)
     ├── proxy.ts
     ├── tsconfig.json
     ├── eslint.config.mjs
     ├── public/
     │   ├── logo-tic-jour.png         (logo pour fond clair)
-    │   └── logo-tic-nuit.png         (logo pour fond bleu marine)
+    │   ├── logo-tic-nuit.png         (logo pour fond bleu marine)
+    │   └── equipe/                   (photos de l'équipe, page « À propos »)
     └── src/
         ├── app/
+        │   ├── page.tsx                    (accueil)
+        │   ├── acces/                      (choix de l'espace : filleul ou parrain)
+        │   ├── a-propos/                   (présentation de l'équipe)
         │   ├── (auth)/
-        │   │   └── connexion/en-attente/   (page commune « En attente de validation »)
-        │   ├── admin/
+        │   │   ├── connexion/              (connexion filleul)
+        │   │   ├── connexion/en-attente/   (page commune « En attente de validation »)
+        │   │   ├── inscription/            (inscription filleul)
+        │   │   ├── mot-de-passe-filleul/   (mot de passe oublié filleul)
+        │   │   └── nouveau-mot-de-passe-filleul/
         │   ├── filleul/
+        │   │   ├── tableau-de-bord/
+        │   │   └── parrains/ et parrains/[id]/   (annuaire, fiche, bouton « Signer »)
         │   ├── parrain/
-        │   │   ├── connexion/              (connexion parrain)
+        │   │   ├── connexion/              (connexion parrain et admin)
         │   │   ├── tableau-de-bord/        (filleuls, révocation, profil)
         │   │   ├── creer-compte/
-        │   │   └── mot-de-passe-signature/
+        │   │   ├── nouveau-mot-de-passe/
+        │   │   ├── mot-de-passe-signature/
+        │   │   └── nouveau-mot-de-passe-signature/
+        │   ├── admin/
+        │   │   ├── dashboard/  inscriptions/  inscrits/
+        │   │   └── parrains/  journal/  securite/
         │   ├── layout.tsx
-        │   ├── page.tsx
         │   └── globals.css           (couleurs de la charte, mode jour/nuit)
         │
         ├── components/
         │   ├── Logo.tsx              (logo jour/nuit automatique)
-        │   └── BoutonTheme.tsx       (bouton jour/nuit)
+        │   ├── BoutonTheme.tsx       (bouton jour/nuit)
+        │   ├── ChampMdpSignature.tsx (champ masqué, jamais enregistré par le navigateur)
+        │   ├── RafraichissementAuto.tsx (relecture des données toutes les 30 s)
+        │   └── EnTeteEspace.tsx, CercleStatistiques.tsx, BoutonThemeFlottant.tsx
         │
         └── lib/
             ├── admin/
@@ -309,6 +333,10 @@ Elle permet :
 - La gestion des échecs.
 - La limitation du nombre de tentatives.
 
+## 6.6 Table `limites_appels`
+Enregistre les appels aux fonctions publiques (inscription parrain, mot de passe de signature oublié) pour limiter leur fréquence (migration 031).
+Aucun accès depuis le site : seules les fonctions Edge l'utilisent, via `autoriser_appel()`.
+
 ---
 
 # 7. FONCTIONS BACKEND
@@ -328,11 +356,17 @@ Les opérations sensibles sont centralisées dans des fonctions SQL et des fonct
 | `modifier_pseudo_parrain()` | Le parrain connecté choisit ou modifie son pseudo, 3 à 30 caractères, unique (migration 028, onglet « Mon profil »). |
 | `debloquer_parrainage()` | Débloquer un parrainage bloqué (admin uniquement) ; inscrit `deblocage` au journal (migration 029). |
 | `valider_inscription()` | Valider un filleul ou un parrain (admin uniquement) ; crée ses parrainages en attente (migrations 024 et 025). |
+| `inscrire_parrain()` | Créer le profil d'un parrain qui s'inscrit (non validé) et stocker son mot de passe de signature haché (migrations 019 et 026). |
+| `demarrer_reinitialisation_signature()` | Enregistrer un jeton haché pour le « mot de passe de signature oublié » (migration 020). |
+| `definir_mdp_signature()` | Vérifier le jeton reçu par e-mail et enregistrer le nouveau mot de passe de signature (migration 020). |
+| `verifier_disponibilite_inscription()` | Avant une inscription : refuser un e-mail déjà utilisé ou un téléphone d'un compte validé (migration 030). |
+| `normaliser_telephone()` | Ramener « 07 00 00 00 00 », « +225 0700000000 », etc. au même numéro (migration 030). |
+| `autoriser_appel()` | Limiter la fréquence des appels aux fonctions publiques (migration 031, fonctions Edge uniquement). |
+| `reclamer_notifications()` | Récupérer les notifications à traiter. |
 
-Déclencheurs (migration 024) : `inscription_filleul` crée le profil filleul non validé à l'inscription ; `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé.
+Déclencheurs : `inscription_filleul` crée le profil filleul non validé à l'inscription et `parrainages_a_la_validation` crée un parrainage `en_attente` entre chaque filleul validé et chaque parrain / marraine validé (migration 024) ; `telephone_disponible` refuse un profil portant le numéro d'un compte déjà validé (migration 030).
 
 La vue `parrains_public` ne montre que les parrains **validés**, sans nom ni prénom mais avec leur pseudonyme `nom_parrain`, et est en **lecture seule** (migrations 022 et 025) : toute nouvelle version doit garder ce filtre et refaire `REVOKE ALL` puis `GRANT SELECT`. Les politiques RLS appellent `(SELECT public.current_user_role())` une seule fois par requête (migration 025).
-| `reclamer_notifications()` | Récupérer les notifications à traiter. |
 
 Vue utilisée par l'espace parrain :
 
@@ -372,7 +406,26 @@ Vue utilisée par l'espace parrain :
 | `acces_refuse` | Le parrainage n'appartient pas au parrain connecté. |
 | `erreur_configuration` | Aucun mot de passe de signature n'est configuré pour ce parrain. |
 
-**Ordre de déploiement :** appliquer la migration 018 puis déployer immédiatement `revoquer-signature`.
+### `inscription-parrain` (publique)
+- Inscription d'un parrain ou d'une marraine : crée le compte (mot de passe de connexion, 8 caractères minimum) puis appelle `inscrire_parrain()`.
+- Refuse un e-mail déjà utilisé, un téléphone d'un compte validé, un pseudo ou un nom déjà pris.
+- Codes : `ok`, `email_existe`, `telephone_existe`, `pseudo_existe`, `nom_existe`, `trop_de_demandes`, `donnees_invalides`, `erreur`.
+
+### `refuser-inscription` (admin)
+- Vérifie que l'appelant est un administrateur et que le compte n'est pas encore validé.
+- Envoie l'e-mail « inscription refusée », puis supprime le compte (la personne peut se réinscrire).
+
+### `reinitialiser-signature` (publique)
+- « Mot de passe de signature oublié » : envoie un e-mail avec un lien construit à partir du secret `SITE_URL`, jamais d'une adresse envoyée par le navigateur.
+- Répond toujours `ok`, même si l'adresse n'a pas de compte ; `trop_de_demandes` au-delà de 3 demandes par heure et par adresse, ou 10 par heure et par IP.
+
+### `definir-mot-de-passe-signature` (publique)
+- Reçoit le jeton de l'e-mail et le nouveau mot de passe de signature, puis appelle `definir_mdp_signature()`.
+- Codes : `ok`, `jeton_invalide`, `jeton_expire`, `donnees_invalides`.
+
+Les fonctions publiques n'acceptent, depuis un navigateur, que les appels venant du site officiel (secret `SITE_URL`).
+
+**Ordre de déploiement :** toujours appliquer la migration d'abord, puis déployer la fonction Edge qui en dépend.
 
 ---
 
@@ -385,6 +438,7 @@ INSCRIPTION DU FILLEUL            profil créé non validé
           |
           v
 VALIDATION PAR L'ADMIN            /admin/inscriptions → valider_inscription()
+                                  (ou refus → refuser-inscription : e-mail puis suppression du compte)
           |
           v
 EN ATTENTE CHEZ TOUS LES PARRAINS un parrainage en_attente par parrain / marraine validé
@@ -458,7 +512,6 @@ Après la connexion :
 
 **Onglet « Mes filleuls »**
 
-- Statistiques : en attente, signés, révoqués.
 - Liste des filleuls avec leur statut et la date correspondante.
 - Filtres par statut et **recherche par nom** (sans tenir compte des accents ni des majuscules).
 - Bouton **Révoquer** sur les parrainages signés : fenêtre de confirmation, saisie du mot de passe de signature, puis écran de confirmation avec la date et l'heure.
@@ -475,6 +528,8 @@ Après la connexion :
 - Toutes les erreurs sont affichées en français.
 - Pages testées sur mobile et sur ordinateur, en mode jour et en mode nuit.
 - La déconnexion recharge complètement la page pour effacer les données gardées en mémoire.
+- Le mot de passe de signature est toujours masqué et le navigateur ne propose ni de l'enregistrer ni de l'afficher (`<ChampMdpSignature />`).
+- Les données se mettent à jour toutes les 30 secondes et au retour sur l'onglet, sans recharger la page ni effacer les champs (`<RafraichissementAuto />`, aussi utilisé dans les espaces filleul et admin).
 
 ## 8.6 Lien « Ce n'était pas moi »
 
@@ -561,11 +616,18 @@ La RLS contrôle l'accès aux données en fonction des politiques définies.
 - Les fonctions sensibles contrôlent les rôles et les autorisations.
 - Les permissions SQL sont limitées selon les responsabilités.
 
-## 10.4 Journalisation
+## 10.4 Protections ajoutées après l'audit de sécurité
+
+- En-têtes HTTP (`next.config.ts`) : le site ne peut pas être affiché dans une autre page (`X-Frame-Options: DENY`, `frame-ancestors 'none'`), `nosniff`, `Referrer-Policy`, caméra / micro / position désactivés.
+- Fonctions publiques limitées en fréquence (migration 031) et appelables seulement depuis le site officiel.
+- Liens des e-mails construits avec le secret `SITE_URL` ; textes insérés dans les e-mails échappés.
+- Inscription refusée si l'e-mail est déjà utilisé ou si le téléphone appartient à un compte validé (migration 030).
+
+## 10.5 Journalisation
 
 Les opérations sensibles sont enregistrées dans le journal des signatures.
 
-## 10.5 Règle fondamentale
+## 10.6 Règle fondamentale
 
 Les opérations sensibles ne doivent pas être réalisées directement par le frontend en contournant les contrôles backend.
 
@@ -660,7 +722,7 @@ Depuis la racine `parrainage-stic` :
 
 ```bash
 ./web/node_modules/.bin/supabase start       # démarre la base locale
-./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 029 + seed.sql
+./web/node_modules/.bin/supabase db reset    # recrée la base : migrations 001 → 031 + seed.sql
 ```
 
 Studio local : http://127.0.0.1:54323
@@ -749,7 +811,7 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Organisation Git simplifiée avec une seule branche : `main`.
 - Synchronisation de la branche locale `main` avec `origin/main`.
 - Base de données PostgreSQL.
-- Migrations 001 à 029 (001 à 027 appliquées sur la base de l'équipe ; 028 et 029 à valider par Koffi).
+- Migrations 001 à 031, toutes appliquées sur la base de l'équipe.
 - Tables et relations principales.
 - Activation de la RLS.
 - Politiques d'accès.
@@ -770,8 +832,14 @@ Les éléments suivants ont déjà été réalisés ou configurés :
 - Textes parrain / marraine selon le genre ; changement et oubli du mot de passe de signature dans « Mon profil ».
 - Parcours complet : inscription filleul → validation admin → en attente chez tous les parrains → signature → révocation → nouvelle signature après une semaine.
 - Vue `parrains_public` en lecture seule (faille d'écriture corrigée, migration 022).
-
-Reste à faire : refus d'une inscription par l'admin (encore simulé), formulaire « nouveau mot de passe » filleul (fichier provisoire), lien de l'e-mail `reinitialiser-signature` à construire avec `SITE_URL`.
+- Refus d'une inscription par l'admin, avec e-mail (`refuser-inscription`).
+- Mot de passe oublié filleul (page dédiée et e-mail aux couleurs STIC) ; mot de passe de signature oublié (lien basé sur `SITE_URL`, même gabarit d'e-mail).
+- Inscription refusée pour un e-mail ou un téléphone déjà utilisé (migration 030) ; limite de fréquence des fonctions publiques (migration 031).
+- Back-office : page « Inscrits » (comptes validés) avec export CSV, colonne « Nom parrain ».
+- Rafraîchissement automatique des pages filleul, parrain et admin.
+- Pages « Accès » (choix de l'espace) et « À propos » (équipe).
+- Site en production sur Vercel (https://parrainagets-stic.app), avec Vercel Web Analytics.
+- Guides d'utilisation dans `docs/guides/` : filleul, parrain, administrateur.
 
 Le développement est centralisé sur la branche `main`, qui constitue l'unique branche locale et distante du dépôt.
 
