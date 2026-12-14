@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/clients";
+import { filleulDejaInscrit } from "./verifier";
 
 type Valeurs = {
   nom: string;
@@ -92,6 +93,11 @@ export default function FormulaireInscription() {
 
     try {
       const email = valeurs.email.trim().toLowerCase();
+
+      if (await filleulDejaInscrit(valeurs.nom, valeurs.prenom)){
+        setErreurs({prenom:"Un filleul avec ce nom et prenom est dejà inscrit"});
+        return;
+      }
 
       const { data, error } = await supabase.auth.signUp({
         email,
