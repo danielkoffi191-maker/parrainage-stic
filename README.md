@@ -1,11 +1,11 @@
 # PLATEFORME DE PARRAINAGE TS STIC 25 INP – 26 INP
 
-**Application web de gestion du programme de parrainage entre les étudiants de la promotion 25 INP et ceux de la promotion 26 INP.**
+**Application web de gestion du programme de parrainage entre les étudiants de la promotion 25 INP et ceux de la promotion 26 INP (TS - STIC).**
 ---
 # 1. PRÉSENTATION GÉNÉRALE
 ## 1.1 Contexte
 
-La plateforme de parrainage STIC a pour objectif de faciliter l'organisation, le suivi et la gestion du programme de parrainage entre les étudiants des promotions TS STIC 25 INP et TS STIC 26 INP.
+La plateforme de parrainage TS STIC a pour objectif de faciliter l'organisation, le suivi et la gestion du programme de parrainage entre les étudiants des promotions TS STIC 25 INP et TS STIC 26 INP.
 
 Elle permet de centraliser les informations des parrains, marraines et filleuls, de gérer les relations de parrainage et d'assurer le suivi des signatures physiques.
 
