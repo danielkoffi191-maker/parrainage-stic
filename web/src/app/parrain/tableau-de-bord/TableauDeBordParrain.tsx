@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import EnTeteEspace from "@/components/EnTeteEspace";
 import CercleStatistiques from "@/components/CercleStatistiques";
 import { createClient } from "@/lib/supabase/clients";
+import { salutation } from "@/lib/salutation";
 import FenetreRevocation from "./FenetreRevocation";
 import OngletProfil, { type ProfilComplet } from "./OngletProfil";
 import { motsGenre } from "./genre";
@@ -242,7 +243,7 @@ export default function TableauDeBordParrain() {
 
         <div className="mt-8">
           <h1 className="text-2xl font-bold text-titre sm:text-3xl dark:text-white">
-            Bonjour {motsGenre(profil?.genre).role} {profil?.nom_parrain || profil?.prenom}
+            {salutation()} {motsGenre(profil?.genre).role} {profil?.nom_parrain || profil?.prenom}
           </h1>
           <p className="mt-1 text-sm text-texte-doux dark:text-white/70">
             Espace {motsGenre(profil?.genre).role} :

@@ -6,6 +6,7 @@ import EnTeteEspace from "@/components/EnTeteEspace";
 import CercleStatistiques from "@/components/CercleStatistiques";
 import { createClient } from "@/lib/supabase/server";
 import { nomParrainAffiche } from "@/lib/parrains";
+import { salutation } from "@/lib/salutation";
 import ListeMesParrains, { type LigneParrain, type Statut } from "./ListeMesParrains";
 import NotificationSignature from "./NotificationSignature";
 import RafraichissementAuto from "@/components/RafraichissementAuto";
@@ -116,7 +117,7 @@ async function Contenu({
 
       <div className="mt-8">
         <h1 className="text-2xl font-bold text-titre sm:text-3xl dark:text-white">
-          Bonjour filleul {profil?.prenom}
+          {salutation()} filleul{profil?.prenom}
         </h1>
         <p className="mt-1 text-sm text-texte-doux dark:text-white/70">
           Espace filleul : suivi de vos parrains et marraines.
